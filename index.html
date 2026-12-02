@@ -73,7 +73,7 @@
   <h2>¿Por dónde<br><i>empezamos?</i></h2>
   <p>Escríbenos por correo o por mensaje. Te respondemos por escrito, con calma y sin costo.</p>
   <ul><li><span>i.</span>Nos cuentas qué te quita más tiempo.</li><li><span>ii.</span>Te decimos qué herramienta te sirve y cuánto cuesta.</li><li><span>iii.</span>Sin compromiso: decides después.</li></ul>
-  <div style="display:flex;gap:14px;flex-wrap:wrap"><a href="mailto:pamsoljc@gmail.com?subject=Consulta%20%C3%81ncora" class="btn claro">Escribir un correo</a></div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap"><a href="mailto:contacto@somosancora.cl?subject=Consulta%20%C3%81ncora" class="btn claro">Escribir un correo</a></div>
  </div>
 </section>
 
@@ -103,7 +103,7 @@
    <textarea name="m" class="full" placeholder="Cuéntanos un poco de tu consulta" aria-label="Mensaje"></textarea>
    <div class="full"><button class="btn solid" type="submit">Enviar mensaje</button></div>
   </form>
-  <p class="mail">O escríbenos directo a <a href="mailto:pamsoljc@gmail.com">pamsoljc@gmail.com</a></p>
+  <p class="mail">O escríbenos directo a <a href="mailto:contacto@somosancora.cl">contacto@somosancora.cl</a></p>
  </div>
 </div></div></section>
 
@@ -111,7 +111,7 @@
  <div class="cols">
   <div style="max-width:300px"><b>Áncora</b>Herramientas y acompañamiento para profesionales que atienden por su cuenta.</div>
   <div><b>Herramientas</b><a href="mi-consulta.html">Mi consulta</a><a href="cfo.html">CFO para independientes</a><a href="derivame.html">Derívame</a><a href="divin.html">DiVÍN</a><a href="guias.html">Guías</a></div>
-  <div><b>Hablemos</b><a href="#contacto">Escríbenos</a><a href="mailto:pamsoljc@gmail.com">pamsoljc@gmail.com</a></div>
+  <div><b>Hablemos</b><a href="#contacto">Escríbenos</a><a href="mailto:contacto@somosancora.cl">contacto@somosancora.cl</a></div>
  </div>
  <div class="gigante"><b>Á</b>ncora</div>
  <div class="legal"><span>© 2026 Áncora · Santiago de Chile</span><span>Fotos: Unsplash</span></div>
@@ -121,7 +121,7 @@
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
-document.getElementById('f').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);const asunto=encodeURIComponent('Áncora · '+d.get('i')+' · '+d.get('n'));const cuerpo=encodeURIComponent(d.get('m')+'\n\n'+d.get('n')+' · '+d.get('c'));location.href='mailto:pamsoljc@gmail.com?subject='+asunto+'&body='+cuerpo;};
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);const asunto=encodeURIComponent('Áncora · '+d.get('i')+' · '+d.get('n'));const cuerpo=encodeURIComponent(d.get('m')+'\n\n'+d.get('n')+' · '+d.get('c'));location.href='mailto:contacto@somosancora.cl?subject='+asunto+'&body='+cuerpo;};
 </script>
 </body>
 </html>
