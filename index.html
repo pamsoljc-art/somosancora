@@ -3,214 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Áncora — Herramientas para psicólogos y centros de psicología</title>
-<meta name="description" content="Áncora crea herramientas para psicólogos en Chile: DiVÍN, sistema clínico y de gestión para consultas y centros; Derívame, red de derivación; guías de estudio, webs y finanzas para el profesional.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233E5C70'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' fill='%23F1EFE9' text-anchor='middle'%3EÁ%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--crema:#F1EFE9;--card:#F8F6F1;--tinta:#1A1816;--gris:#5A5650;--linea:#DCD8CF;--ancora:#3E5C70;--verdemar:#47756E;--max:1080px}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--crema);color:var(--tinta);font-family:Jost,system-ui,sans-serif;font-size:17px;line-height:1.6}
-a{color:inherit}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
-h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.1}
-h1{font-size:clamp(40px,6vw,68px);letter-spacing:-.01em}
-h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
-h3{font-size:27px;margin-bottom:6px}
-p{color:var(--gris);max-width:62ch}
-header{position:sticky;top:0;background:rgba(241,239,233,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--linea);z-index:10}
-nav{display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:600;text-decoration:none;color:var(--ancora)}
-.menu{display:flex;gap:24px;font-size:15px}
-.menu a{text-decoration:none;color:var(--gris)}
-.menu a:hover{color:var(--tinta)}
-.btn{display:inline-block;background:var(--ancora);color:#fff;text-decoration:none;padding:12px 22px;border-radius:6px;font-size:15px;font-weight:500}
-.btn:hover{background:#2f4757}
-.btn.sec{background:transparent;color:var(--ancora);border:1px solid var(--ancora)}
-.hero{padding:96px 0 80px}
-.kicker{font-size:14px;color:var(--verdemar);font-weight:500;margin-bottom:18px}
-.hero p{font-size:20px;margin:22px 0 32px}
-.acts{display:flex;gap:12px;flex-wrap:wrap}
-section{padding:80px 0;border-top:1px solid var(--linea)}
-.intro{margin-bottom:40px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.card{background:var(--card);border:1px solid var(--linea);border-radius:10px;padding:28px;display:flex;flex-direction:column;gap:10px}
-.card .tag{font-size:13px;color:var(--verdemar);font-weight:500}
-.card ul{list-style:none;color:var(--gris);font-size:15.5px}
-.card li{padding:5px 0 5px 18px;position:relative}
-.card li:before{content:"";position:absolute;left:0;top:14px;width:8px;height:1px;background:var(--verdemar)}
-.card .pie{margin-top:auto;padding-top:14px;font-size:15px}
-.card .pie a{color:var(--ancora);font-weight:500}
-.destacado{background:var(--ancora);color:var(--crema);border:0}
-.destacado p,.destacado ul,.destacado .tag{color:#D9E2E7}
-.destacado li:before{background:#D9E2E7}
-.destacado .pie a{color:#fff}
-.planes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
-.plan{border:1px solid var(--linea);border-radius:10px;padding:24px;background:var(--card)}
-.plan .precio{font-family:"Cormorant Garamond",serif;font-size:36px;font-weight:600;color:var(--ancora)}
-.plan .precio small{font-family:Jost,sans-serif;font-size:14px;color:var(--gris);font-weight:400}
-.nota{font-size:14px;color:var(--gris);margin-top:16px}
-.dos{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
-.lista-num{counter-reset:n;list-style:none}
-.lista-num li{counter-increment:n;padding:14px 0 14px 48px;position:relative;border-bottom:1px solid var(--linea);color:var(--gris)}
-.lista-num li:before{content:counter(n);position:absolute;left:0;top:10px;font-family:"Cormorant Garamond",serif;font-size:28px;color:var(--verdemar)}
-.lista-num b{color:var(--tinta);font-weight:500}
-.contacto{background:var(--tinta);color:var(--crema);border:0}
-.contacto p{color:#BDB8AE}
-form{display:grid;gap:12px;margin-top:8px}
-input,select,textarea{width:100%;padding:12px 14px;border-radius:6px;border:1px solid #3a3733;background:#26231f;color:var(--crema);font:inherit;font-size:15px}
-textarea{min-height:110px;resize:vertical}
-footer{padding:32px 0;font-size:14px;color:var(--gris)}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-@media(max-width:760px){.menu{display:none}.dos{grid-template-columns:1fr;gap:32px}.hero{padding:64px 0 56px}section{padding:60px 0}}
-</style>
+<title>Áncora — Tu consulta, en orden</title>
+<meta name="description" content="Herramientas y acompañamiento para profesionales que atienden por su cuenta: agenda, fichas, cobros, finanzas, pacientes nuevos y estudio. Para independientes y centros.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-
-<header><div class="wrap"><nav>
-  <a class="logo" href="#">Áncora</a>
-  <div class="menu">
-    <a href="#herramientas">Herramientas</a>
-    <a href="#divin">DiVÍN</a>
-    <a href="#como">Cómo trabajamos</a>
-    <a href="#contacto">Contacto</a>
-  </div>
-  <a class="btn" href="#contacto">Agendar demostración</a>
+<div class="aviso">Herramientas para psicólogos, hechas desde la clínica. <a href="#caminos">¿Atiendes sola o tienes un centro?</a></div>
+<header id="top"><div class="wrap"><nav>
+ <div class="izq"><a href="#herramientas">Herramientas</a><a href="#caminos">Independientes</a><a href="#caminos">Centros</a></div>
+ <a href="#top" class="logo" aria-label="Áncora, inicio"><b>Á</b>ncora</a>
+ <div class="der"><a href="#contacto" class="btn">Escríbenos</a></div>
 </nav></div></header>
 
-<main>
-<div class="wrap hero">
-  <div class="kicker">Hecho por una psicóloga, para psicólogos</div>
-  <h1>Que tu consulta funcione<br>sola, para que tú atiendas.</h1>
-  <p>Áncora crea herramientas para psicólogos y centros de psicología en Chile: fichas y agenda ordenadas, derivaciones bien hechas, una web que te represente y finanzas claras con boleta de honorarios.</p>
-  <div class="acts">
-    <a class="btn" href="#contacto">Quiero una demostración</a>
-    <a class="btn sec" href="#herramientas">Ver herramientas</a>
-  </div>
-</div>
+<section class="hero">
+ <div class="card">
+  <span class="eyebrow">Para psicólogos independientes y centros</span>
+  <h1>Tu consulta,<br><i>en orden.</i></h1>
+  <p>Agenda, fichas, finanzas y pacientes nuevos, en un solo lugar. Tú atiendes; del resto nos ocupamos nosotros.</p>
+  <div class="ctas"><a href="#contacto" class="btn solid">Escríbenos</a><a href="#herramientas" class="link">Ver herramientas →</a></div>
+ </div>
+ <span class="pie">Hecho en Santiago de Chile</span>
+</section>
 
-<section id="herramientas"><div class="wrap">
-  <div class="intro">
-    <h2>Herramientas</h2>
-    <p>Cada herramienta resuelve un problema concreto del día a día clínico. Puedes usar una sola o combinarlas.</p>
-  </div>
-  <div class="grid">
-    <div class="card destacado">
-      <span class="tag">Para consultas y centros</span>
-      <h3>DiVÍN</h3>
-      <p>El sistema clínico y de gestión: agenda, fichas, supervisión, pagos y cumplimiento en un solo lugar. Cada persona entra con su propia clave y ve solo lo que su rol permite.</p>
-      <div class="pie"><a href="#divin">Conocer DiVÍN →</a></div>
-    </div>
-    <div class="card">
-      <span class="tag">Para psicólogos que reciben pacientes</span>
-      <h3>Derívame</h3>
-      <p>Orientación y derivación: la persona cuenta qué le pasa, completa tamizajes validados y llega al profesional y enfoque que le acomodan. Buscamos psicólogos para la red piloto.</p>
-      <div class="pie"><a href="#contacto">Sumarme a la red →</a></div>
-    </div>
-    <div class="card">
-      <span class="tag">Para tu presencia en línea</span>
-      <h3>Web y marca para tu consulta</h3>
-      <p>Una web sobria y profesional, con tu enfoque, modalidades y forma de contacto, lista para que te encuentren en Google. Diseño, textos y publicación incluidos.</p>
-      <div class="pie"><a href="#contacto">Pedir cotización →</a></div>
-    </div>
-    <div class="card">
-      <span class="tag">Para tus números</span>
-      <h3>Finanzas del profesional</h3>
-      <p>Un panel simple para saber cuánto ganas de verdad: sesiones, boletas de honorarios, retención, gastos y lo que te queda cada mes.</p>
-      <div class="pie"><a href="#contacto">Me interesa →</a></div>
-    </div>
-    <div class="card">
-      <span class="tag">Para estudiar</span>
-      <h3>Guías de estudio en psicoanálisis</h3>
-      <p>Resúmenes de Freud, Green y otros autores, con la página exacta de cada idea, márgenes para anotar y lo importante destacado. Para formación, magíster y supervisión.</p>
-      <div class="pie"><a href="#contacto">Avísame cuando salgan →</a></div>
-    </div>
-  </div>
+<div class="marq" aria-hidden="true"><div class="t">
+ Agenda<span>✦</span>Fichas clínicas<span>✦</span>Cobros<span>✦</span>Pacientes nuevos<span>✦</span>Tus finanzas<span>✦</span>Boletas e impuestos<span>✦</span>Guías de estudio<span>✦</span>
+ Agenda<span>✦</span>Fichas clínicas<span>✦</span>Cobros<span>✦</span>Pacientes nuevos<span>✦</span>Tus finanzas<span>✦</span>Boletas e impuestos<span>✦</span>Guías de estudio<span>✦</span>
+</div></div>
+
+<section class="manif"><div class="wrap">
+ <div class="sello" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="c" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text font-family="Inter" font-size="13.5" letter-spacing="5" fill="#5E6B58"><textPath href="#c">TU CONSULTA EN ORDEN · HECHO DESDE LA CLÍNICA · </textPath></text></svg><b>Á</b></div>
+ <span class="eyebrow rv">Qué es Áncora</span>
+ <h2 class="rv">Tú atiendes.<br><i>Lo demás</i> lo ordenamos nosotros.</h2>
+ <p class="rv">Áncora reúne las herramientas que una consulta necesita para funcionar sola: desde la primera reserva hasta la boleta del mes.</p>
 </div></section>
 
-<section id="divin"><div class="wrap">
-  <div class="dos">
-    <div>
-      <span class="kicker">DiVÍN · el diván, el vínculo</span>
-      <h2>Un sistema pensado para que tu centro cumpla la ley, sin planillas ni claves compartidas.</h2>
-      <p>DiVÍN ordena la operación de una consulta o centro con varios profesionales, y deja trazabilidad de quién vio qué y cuándo. Está diseñado para apoyar el cumplimiento de la Ley 20.584 (ficha clínica) y la Ley 21.719 (protección de datos personales).</p>
-      <p class="nota">DiVÍN no cumple la ley por ti: está diseñado para que tu centro cumpla. El centro es responsable de los datos; DiVÍN actúa como encargado, con contrato de por medio.</p>
-    </div>
-    <div class="card">
-      <span class="tag">Qué incluye</span>
-      <ul>
-        <li>Agenda, admisión y portal del paciente</li>
-        <li>Ficha clínica con plantillas por enfoque, incluida la psicoanalítica</li>
-        <li>Roles: dirección, coordinación, terapeutas, supervisores, pasantes y practicantes</li>
-        <li>Supervisión y formación dentro del mismo sistema</li>
-        <li>Pagos y carga por terapeuta</li>
-        <li>Registro de cada acceso y cambio, y consentimiento informado</li>
-        <li>Migración asistida desde tus planillas actuales</li>
-      </ul>
-    </div>
-  </div>
-  <div class="planes">
-    <div class="plan"><h3>Consulta</h3><div class="precio">$79.000 <small>/ mes</small></div><p>Hasta 8 profesionales.</p></div>
-    <div class="plan"><h3>Centro</h3><div class="precio">$149.000 <small>/ mes</small></div><p>Hasta 20 profesionales. Incluye supervisión y panel de cumplimiento.</p></div>
-    <div class="plan"><h3>Institución</h3><div class="precio">$249.000 <small>/ mes</small></div><p>Hasta 45 profesionales, centros formadores y convenios.</p></div>
-  </div>
-  <p class="nota">Valores referenciales de lanzamiento, en pesos chilenos. Sin cobro por profesional. Los primeros centros entran como piloto con condiciones especiales.</p>
+<section class="herr" id="herramientas"><div class="wrap">
+ <div class="top rv"><div><span class="eyebrow">Herramientas</span><h2 style="margin-top:16px">Una casa,<br><i>cinco herramientas.</i></h2></div><a href="#contacto" class="link">¿Cuál necesito? Escríbenos →</a></div>
+ <div class="g6">
+  <a href="mi-consulta.html" class="tj rv"><div class="im" style="background-image:url(img/miconsulta.jpg)"></div><small>01 · Para independientes</small><h3>Mi consulta</h3><p>Agenda, fichas y cobros para quien atiende por su cuenta.</p><span class="ver">Ver más →</span></a>
+  <a href="cfo.html" class="tj rv"><div class="im" style="background-image:url(img/finanzas.jpg)"></div><small>02 · Para independientes</small><h3>CFO para independientes</h3><p>Boletas, impuestos y cuánto te queda de verdad.</p><span class="ver">Ver más →</span></a>
+  <a href="derivame.html" class="tj rv"><div class="im" style="background-image:url(img/derivame.jpg)"></div><small>03 · Pacientes nuevos</small><h3>Derívame</h3><p>Te llegan pacientes que buscan justo tu enfoque.</p><span class="ver">Ver más →</span></a>
+  <a href="divin.html" class="tj rv"><div class="im" style="background-image:url(img/divin.jpg)"></div><small>04 · Para centros</small><h3>DiVÍN</h3><p>Gestión clínica para centros y equipos, al día con la ley.</p><span class="ver">Ver más →</span></a>
+  <a href="guias.html" class="tj rv"><div class="im" style="background-image:url(img/guias.jpg)"></div><small>05 · Estudio en psicoanálisis</small><h3>Guías de estudio</h3><p>Material claro, con la página de cada idea, para anotar a mano.</p><span class="ver">Ver más →</span></a>
+  <a href="#contacto" class="tj orienta rv"><div class="im"><span>?</span></div><small>¿No sabes por dónde partir?</small><h3>Te orientamos</h3><p>Escríbenos y te decimos qué te sirve y qué no.</p><span class="ver">Escríbenos →</span></a>
+ </div>
 </div></section>
 
-<section id="como"><div class="wrap">
-  <div class="dos">
-    <div>
-      <h2>Cómo trabajamos</h2>
-      <p>Áncora nace de la práctica clínica: está hecha por una psicóloga de orientación psicoanalítica que conoce el encuadre, la supervisión y el cuidado de la información del paciente.</p>
-    </div>
-    <ol class="lista-num">
-      <li><b>Conversamos 30 minutos.</b> Me cuentas cómo funciona hoy tu consulta o centro.</li>
-      <li><b>Te muestro una demostración</b> con datos de ejemplo, según tu caso.</li>
-      <li><b>Piloto de un mes</b> con tu equipo y migración de tus datos.</li>
-      <li><b>Seguimos juntos</b> con soporte directo y mejoras según lo que necesites.</li>
-    </ol>
-  </div>
+<section class="caminos" id="caminos"><div class="wrap">
+ <span class="eyebrow rv">Dos caminos</span>
+ <h2 class="rv">¿Atiendes sola<br><i>o tienes un centro?</i></h2>
+ <div class="c2">
+  <div class="cam a rv"><small>Si atiendes por tu cuenta</small><h3>Independientes</h3><p>Todo lo que una consulta necesita para funcionar sola.</p>
+   <a href="mi-consulta.html"><b>Mi consulta</b><span>Agenda, fichas y cobros</span></a>
+   <a href="cfo.html"><b>CFO para independientes</b><span>Boletas, impuestos y lo que te queda</span></a>
+   <a href="derivame.html"><b>Derívame</b><span>Pacientes que buscan tu enfoque</span></a></div>
+  <div class="cam b rv"><small>Si tienes un centro o un equipo</small><h3>Centros</h3><p>Varios profesionales, boxes y fichas, en un mismo lugar.</p>
+   <a href="divin.html"><b>DiVÍN</b><span>Gestión clínica al día con la ley</span></a>
+   <a href="derivame.html"><b>Derívame</b><span>Pacientes nuevos para tu equipo</span></a></div>
+ </div>
 </div></section>
 
-<section id="contacto" class="contacto"><div class="wrap">
-  <div class="dos">
-    <div>
-      <h2>Conversemos</h2>
-      <p>Escríbeme y te respondo en menos de 48 horas hábiles para coordinar una demostración o una cotización.</p>
-      <p style="margin-top:18px">Pamela Jara · Psicóloga<br><a href="mailto:pamsoljc@gmail.com" style="color:#fff">pamsoljc@gmail.com</a></p>
-    </div>
-    <form onsubmit="enviar(event)">
-      <input id="n" placeholder="Nombre" required>
-      <input id="c" placeholder="Centro o consulta (opcional)">
-      <select id="i">
-        <option>Me interesa DiVÍN</option>
-        <option>Quiero sumarme a Derívame</option>
-        <option>Quiero una web para mi consulta</option>
-        <option>Finanzas del profesional</option>
-        <option>Guías de estudio</option>
-        <option>Otro</option>
-      </select>
-      <textarea id="m" placeholder="Cuéntame brevemente qué necesitas"></textarea>
-      <button class="btn" type="submit" style="border:0;cursor:pointer;font:inherit;font-weight:500">Enviar mensaje</button>
-    </form>
-  </div>
+<section class="agenda" id="agenda">
+ <div class="img" role="img" aria-label="Jarrones de cerámica a la luz"></div>
+ <div class="txt rv">
+  <span class="eyebrow">Hablemos por escrito</span>
+  <h2>¿Por dónde<br><i>empezamos?</i></h2>
+  <p>Escríbenos por correo o por mensaje. Te respondemos por escrito, con calma y sin costo.</p>
+  <ul><li><span>i.</span>Nos cuentas qué te quita más tiempo.</li><li><span>ii.</span>Te decimos qué herramienta te sirve y cuánto cuesta.</li><li><span>iii.</span>Sin compromiso: decides después.</li></ul>
+  <div style="display:flex;gap:14px;flex-wrap:wrap"><a href="mailto:pamsoljc@gmail.com?subject=Consulta%20%C3%81ncora" class="btn claro">Escribir un correo</a></div>
+ </div>
+</section>
+
+<section class="pasos" id="como"><div class="wrap">
+ <span class="eyebrow rv">Cómo trabajamos</span>
+ <h2 class="rv">Cuatro pasos,<br><i>sin apuro.</i></h2>
+ <div class="linea">
+  <div class="paso rv"><div class="n">1</div><h3>Nos escribes</h3><p>Nos cuentas por correo o mensaje cómo funciona tu consulta.</p></div>
+  <div class="paso rv"><div class="n">2</div><h3>Proponemos</h3><p>Qué te sirve, cuánto cuesta y qué no necesitas.</p></div>
+  <div class="paso rv"><div class="n">3</div><h3>Lo dejamos listo</h3><p>Configuramos todo. Tú no instalas nada.</p></div>
+  <div class="paso rv"><div class="n">4</div><h3>Te acompañamos</h3><p>Seguimos disponibles para ajustes y dudas.</p></div>
+ </div>
 </div></section>
-</main>
+
+<div class="banda"><blockquote class="rv">Lo administrativo no debería quitarle tiempo a la escucha.<small>La idea detrás de Áncora</small></blockquote></div>
+
+<section class="contacto" id="contacto"><div class="wrap"><div class="grid">
+ <div class="img rv" role="img" aria-label="Un arco de luz sobre una pared"></div>
+ <div class="rv">
+  <span class="eyebrow">Contacto</span>
+  <h2>Escríbenos,<br><i>sin formularios eternos.</i></h2>
+  <p class="l">Te respondemos en menos de dos días hábiles.</p>
+  <form id="f">
+   <input name="n" placeholder="Nombre" required aria-label="Nombre">
+   <input name="c" type="email" placeholder="Correo" required aria-label="Correo">
+   <select name="i" class="full" aria-label="Me interesa"><option>Me interesa: Mi consulta</option><option>Me interesa: CFO para independientes</option><option>Me interesa: Derívame</option><option>Me interesa: DiVÍN (centros)</option><option>Me interesa: guías de estudio</option><option>Todavía no sé</option></select>
+   <textarea name="m" class="full" placeholder="Cuéntanos un poco de tu consulta" aria-label="Mensaje"></textarea>
+   <div class="full"><button class="btn solid" type="submit">Enviar mensaje</button></div>
+  </form>
+  <p class="mail">O escríbenos directo a <a href="mailto:pamsoljc@gmail.com">pamsoljc@gmail.com</a></p>
+ </div>
+</div></div></section>
 
 <footer><div class="wrap">
-  <span>© 2026 Áncora · Santiago, Chile</span>
-  <span>DiVÍN y Derívame son productos de Áncora.</span>
+ <div class="cols">
+  <div style="max-width:300px"><b>Áncora</b>Herramientas y acompañamiento para profesionales que atienden por su cuenta.</div>
+  <div><b>Herramientas</b><a href="mi-consulta.html">Mi consulta</a><a href="cfo.html">CFO para independientes</a><a href="derivame.html">Derívame</a><a href="divin.html">DiVÍN</a><a href="guias.html">Guías</a></div>
+  <div><b>Hablemos</b><a href="#contacto">Escríbenos</a><a href="mailto:pamsoljc@gmail.com">pamsoljc@gmail.com</a></div>
+ </div>
+ <div class="gigante"><b>Á</b>ncora</div>
+ <div class="legal"><span>© 2026 Áncora · Santiago de Chile</span><span>Fotos: Unsplash</span></div>
 </div></footer>
 
 <script>
-function enviar(e){e.preventDefault();
-const v=id=>document.getElementById(id).value;
-const asunto=encodeURIComponent(v('i')+' — '+v('n'));
-const cuerpo=encodeURIComponent('Nombre: '+v('n')+'\nCentro o consulta: '+v('c')+'\n\n'+v('m'));
-location.href='mailto:pamsoljc@gmail.com?subject='+asunto+'&body='+cuerpo;}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);const asunto=encodeURIComponent('Áncora · '+d.get('i')+' · '+d.get('n'));const cuerpo=encodeURIComponent(d.get('m')+'\n\n'+d.get('n')+' · '+d.get('c'));location.href='mailto:pamsoljc@gmail.com?subject='+asunto+'&body='+cuerpo;};
 </script>
 </body>
 </html>
