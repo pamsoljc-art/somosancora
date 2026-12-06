@@ -1,5 +1,5 @@
 /* Mi CFO · estilos de Subir, Revisar, Mi mes y Mi año.
-   Usa las variables de color de app.css (paleta común de los productos de Áncora). */
+   Usa las variables de color de app.css (paleta común de los productos de Somos Áncora). */
 .angosto{max-width:780px;margin:0 auto}
 .medio{max-width:980px;margin:0 auto}
 .angosto>h2,.medio>h2{font:600 16px/1.3 var(--sans);margin:32px 0 10px}

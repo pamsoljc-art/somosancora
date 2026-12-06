@@ -1,4 +1,4 @@
-/* Mi CFO · Áncora. Guía de primer uso, Respaldo, Ajustes, Ayuda y arranque. */
+/* Mi CFO · Somos Áncora. Guía de primer uso, Respaldo, Ajustes, Ayuda y arranque. */
 Cas.PAGOS = {
   retienen: ['Mis clientes me retienen el impuesto', 'Emito boleta de honorarios y quien me paga retiene el impuesto y lo paga al SII. A mi cuenta llega el monto líquido.'],
   total: ['Me pagan el total y yo pago el impuesto', 'A mi cuenta llega el monto completo de la boleta. El impuesto lo pago yo.'],
@@ -183,8 +183,8 @@ Cas.FAQ = [
   ['El PDF de BancoEstado me pide una clave', () => `<p>Es normal: BancoEstado protege la cartola en PDF con una clave. Suele ser los últimos 4 dígitos de tu RUT, sin el dígito verificador. Mi CFO te la pide al subir el archivo y no la guarda.</p>`],
   ['¿Para qué sirve mi nombre como aparece en el banco?', () => `<p>Cuando te transfieres plata entre tus propias cuentas, la cartola muestra tu nombre. Así Mi CFO reconoce esos traspasos y no los cuenta como ingreso ni como gasto. Lo cambias en Ajustes.</p>`],
   ['¿Cuánto tengo que apartar para impuestos?', () => `<p>Mi CFO lo estima según cómo te pagan (lo eliges en Ajustes) y lo que marques como ingreso de tu trabajo. Es una estimación para que no te pille la operación renta: la cifra final la define tu declaración en el SII.</p>`],
-  ['¿Dónde quedan mis datos?', () => `<p>Solo en este computador, dentro del navegador, cifrados con tu contraseña. Mi CFO no tiene servidor: Áncora no recibe ni ve tus cartolas, tus movimientos ni tu contraseña. Tus archivos se leen aquí y no se envían a ninguna parte.</p>`],
-  ['¿Qué pasa si olvido mi contraseña?', () => `<p>No hay forma de recuperarla: sin ella tus datos no se pueden abrir, ni siquiera Áncora puede. Si tienes un respaldo del que recuerdes la contraseña, puedes restaurarlo. Si no, puedes borrar todo y empezar de nuevo.</p>`],
+  ['¿Dónde quedan mis datos?', () => `<p>Solo en este computador, dentro del navegador, cifrados con tu contraseña. Mi CFO no tiene servidor: Somos Áncora no recibe ni ve tus cartolas, tus movimientos ni tu contraseña. Tus archivos se leen aquí y no se envían a ninguna parte.</p>`],
+  ['¿Qué pasa si olvido mi contraseña?', () => `<p>No hay forma de recuperarla: sin ella tus datos no se pueden abrir, ni siquiera Somos Áncora puede. Si tienes un respaldo del que recuerdes la contraseña, puedes restaurarlo. Si no, puedes borrar todo y empezar de nuevo.</p>`],
   ['¿Cómo cambio de computador?', () => `<ol class="pasos"><li>Haz un respaldo (menú Más → Respaldo).</li><li>En Ajustes, pulsa <b>Liberar este equipo</b>.</li><li>En el computador nuevo, abre Mi CFO, elige <b>Ya la uso en otro computador</b>, pega tu clave, escribe tu contraseña y elige el respaldo.</li></ol>`],
   ['¿Funciona sin internet?', () => `<p>Sí. Una vez abierta por primera vez, Mi CFO funciona sin internet. Lo único que usa internet es revisar tu clave de vez en cuando.</p>`],
   ['¿Cómo la instalo como programa?', () => Cas.textoInstalar()],
@@ -200,7 +200,7 @@ Cas.vAyuda = () => `<div class="encabezado"><h1>Ayuda</h1><p class="muted">Todo 
         <li>Los movimientos que vienen en tus cartolas (fecha, descripción y monto) y cómo los clasificas.</li>
         <li>Tus clientes, reglas de clasificación y presupuesto, si los usas.</li>
         <li>Ajustes de la app, como el tiempo de cierre con llave y la fecha de tu último respaldo.</li></ul>
-      <p class="muted">Todo queda <b>solo en este computador</b>, en el navegador, cifrado con tu contraseña. No hay servidor y Áncora no recibe nada. Para revisar tu clave, Mi CFO solo envía la clave y un código al azar de este equipo.</p>
+      <p class="muted">Todo queda <b>solo en este computador</b>, en el navegador, cifrado con tu contraseña. No hay servidor y Somos Áncora no recibe nada. Para revisar tu clave, Mi CFO solo envía la clave y un código al azar de este equipo.</p>
       <p class="muted">Si borras los datos de sitios del navegador, se borra también Mi CFO. Por eso los respaldos.</p>
       <div class="acciones izq"><button class="btn ghost" onclick="ir('respaldo')">Ir a Respaldo</button></div></section>
   </div>`;

@@ -1,4 +1,4 @@
-/* Mi CFO · Áncora. Cascarón: utilidades, estado, guardado, diálogos, pantallas de entrada, bloqueo e instalación.
+/* Mi CFO · Somos Áncora. Cascarón: utilidades, estado, guardado, diálogos, pantallas de entrada, bloqueo e instalación.
    Globales que ofrece: $, $$, esc, S, guardar, toast, modal, cerrar, confirmar, pedirTexto, descargar,
    elegirArchivos, VISTA, ir, render, estadoNuevo, migrar y el objeto Cas (funciones internas del cascarón). */
 const $ = (s, r) => (r || document).querySelector(s);
@@ -8,7 +8,7 @@ let S = null;
 let VISTA = 'subir';
 
 const Cas = {
-  VERSION: '1.0.1',
+  VERSION: '1.0.2',
   MESES: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   ENTRADA: 'inicio',              // inicio · clave · pass · restaurar
   ACT: { clave: '', lic: null, error: '', ocupada: false },
@@ -122,7 +122,7 @@ Cas.cabecera = tab => {
   const t = (k, l) => `<button class="tab${tab === k ? ' on' : ''}" ${tab === k ? 'aria-current="page"' : ''} onclick="ir('${k}')">${Cas.ic(k, 17)}<span>${l}</span></button>`;
   const p = S.sis.prueba;
   return `<header class="cab"><div class="cab-in">
-    <button class="marca" onclick="ir('${Cas.vistaInicial()}')" aria-label="Mi CFO, inicio">Mi CFO<span>por Áncora</span></button>
+    <button class="marca" onclick="ir('${Cas.vistaInicial()}')" aria-label="Mi CFO, inicio">Mi CFO<span>por Somos Áncora</span></button>
     <nav class="tabs" aria-label="Principal">${t('subir', 'Subir')}${t('mes', 'Mi mes')}${t('anio', 'Mi año')}</nav>
     <div class="mas"><button class="btn ghost sm" id="btn-mas" aria-haspopup="true" aria-expanded="false" onclick="Cas.menu()">${Cas.ic('mas', 16)}<span>Más</span></button>
       <div class="menu" id="menu-mas" hidden>
@@ -189,7 +189,7 @@ Cas.verInstalar = () => modal(`<h2>Instalar Mi CFO</h2><p class="muted">Se insta
   <div class="acciones"><button class="btn" onclick="cerrar()">Entendido</button></div>`);
 
 /* ---------- pantallas de entrada ---------- */
-Cas.topEntrada = extra => `<header class="top-entrada"><div class="envoltura"><div class="marca-fija">Mi CFO<span>por Áncora</span></div><div class="small muted">${extra || ''}</div></div></header>`;
+Cas.topEntrada = extra => `<header class="top-entrada"><div class="envoltura"><div class="marca-fija">Mi CFO<span>por Somos Áncora</span></div><div class="small muted">${extra || ''}</div></div></header>`;
 Cas.PASOS = ['Activar tu clave', 'Tu contraseña', 'Tu nombre', 'Cómo te pagan', 'Tu cartola', 'Tu primer mes', 'Tu respaldo'];
 Cas.barraPasos = n => `<div class="pasos-barra" aria-label="Paso ${n} de 7"><div class="pb-seg">${Cas.PASOS.map((x, k) => `<i class="${k + 1 < n ? 'ok' : k + 1 === n ? 'on' : ''}${S && S.sis.prueba && k < 2 ? ' salto' : ''}" title="${x}"></i>`).join('')}</div><p class="pb-txt">Paso ${n} de 7 · ${Cas.PASOS[n - 1]}</p></div>`;
 
@@ -199,7 +199,7 @@ Cas.vEntrada = () => {
   if (Cas.ENTRADA === 'restaurar') return Cas.vRestaurarInicio();
   return `${Cas.topEntrada()}<div class="envoltura entrada">
     <h1>Tu plata en orden, <span class="acento">mes a mes</span>.</h1>
-    <p class="lead">Sube la cartola de tu banco, ordena tus movimientos y mira cuánto apartar para impuestos. Hecha para quienes trabajan con boleta de honorarios. Todo queda cifrado en este computador: Áncora no recibe tus datos.</p>
+    <p class="lead">Sube la cartola de tu banco, ordena tus movimientos y mira cuánto apartar para impuestos. Hecha para quienes trabajan con boleta de honorarios. Todo queda cifrado en este computador: Somos Áncora no recibe tus datos.</p>
     <div class="opciones">
       <button class="card opcion" onclick="Cas.ENTRADA='clave';Cas.ACT.error='';render()"><h2>Tengo mi clave</h2><p class="muted">Me llegó por correo al comprar. Activo Mi CFO en este computador.</p><span class="btn">Empezar</span></button>
       <button class="card opcion" onclick="Cas.probarGratis()"><h2>Probar gratis, sin clave</h2><p class="muted">Pruebo con mi cartola. No se guarda nada al cerrar.</p><span class="btn ghost">Probar ahora</span></button>
@@ -243,7 +243,7 @@ Cas.vPass = () => `${Cas.topEntrada('Primeros pasos')}<div class="envoltura ango
   <input type="text" autocomplete="username" value="Mi CFO" hidden>
   <label class="field"><span>Contraseña (mínimo 8 caracteres)</span><input type="password" id="ap1" autocomplete="new-password" autofocus></label>
   <label class="field"><span>Repite la contraseña</span><input type="password" id="ap2" autocomplete="new-password"></label>
-  <div class="note"><b>Anótala en papel y guárdala en un lugar seguro.</b> Si la pierdes, no hay forma de recuperarla: ni Áncora puede, porque nunca la recibe. Por eso Mi CFO te pide hacer respaldos.</div>
+  <div class="note"><b>Anótala en papel y guárdala en un lugar seguro.</b> Si la pierdes, no hay forma de recuperarla: ni Somos Áncora puede, porque nunca la recibe. Por eso Mi CFO te pide hacer respaldos.</div>
   <label class="check"><input type="checkbox" id="aacep" ${Cas.PASS.acepta ? 'checked' : ''}> <span>Entiendo que si olvido mi contraseña no se puede recuperar.</span></label>
   ${Cas.PASS.error ? `<div class="note bad" role="alert">${esc(Cas.PASS.error)}</div>` : ''}
   <div class="acciones"><button type="button" class="btn ghost" onclick="Cas.ENTRADA='clave';render()">Atrás</button><button class="btn" id="pbtn">Crear contraseña y seguir</button></div></form></div>`;
@@ -299,7 +299,7 @@ Cas.restaurarInicio = async mover => {
 
 /* ---------- desbloqueo ---------- */
 Cas.vBloqueo = () => `<div class="centrado"><form class="card bloqueo" onsubmit="event.preventDefault();Cas.desbloquear()">
-  <div class="marca-fija">Mi CFO<span>por Áncora</span></div>
+  <div class="marca-fija">Mi CFO<span>por Somos Áncora</span></div>
   <p class="small muted bl-sub">${Cas.ic('lock', 14)} Tus datos están cifrados en este computador.</p>
   <input type="text" autocomplete="username" value="Mi CFO" hidden>
   <label class="field"><span>Contraseña</span><input type="password" id="bpass" autocomplete="current-password" autofocus></label>
