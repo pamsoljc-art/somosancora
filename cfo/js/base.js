@@ -8,7 +8,7 @@ let S = null;
 let VISTA = 'subir';
 
 const Cas = {
-  VERSION: '1.0.3',
+  VERSION: '1.0.4',
   MESES: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   ENTRADA: 'inicio',              // inicio · clave · pass · restaurar
   ACT: { clave: '', lic: null, error: '', ocupada: false },

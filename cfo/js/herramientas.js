@@ -57,6 +57,13 @@ Cas.vGuia = () => {
     ${sig ? `<div class="acciones">${n > 3 ? `<button class="btn ghost" onclick="Cas.wz(${n - 1})">Atrás</button>` : '<span></span>'}<button class="btn" onclick="${sig}">${txtSig}</button></div>` : (n > 3 ? `<div class="acciones"><button class="btn ghost" onclick="Cas.wz(${n - 1})">Atrás</button><span></span></div>` : '')}
     </div>${n === 3 ? `<p class="small muted centro"><button class="link" onclick="Cas.wz(4)">Lo dejo para después</button></p>` : ''}</div>`;
 };
+Cas.avisoVersion = () => {
+  if (document.getElementById('aviso-v')) return;
+  const d = document.createElement('div'); d.id = 'aviso-v'; d.className = 'aviso-v'; d.setAttribute('role', 'status');
+  d.innerHTML = '<span>Hay una versión nueva de Mi CFO. Termina lo que estás haciendo y actualiza.</span><button type="button">Actualizar ahora</button>';
+  d.querySelector('button').onclick = () => location.reload();
+  document.body.appendChild(d);
+};
 Cas.elegirPago = v => { if (typeof Motor !== 'undefined' && Motor.fijarPago) { try { Motor.fijarPago(v); } catch (e) { S.pago = v; } } S.pago = v; S.sis.guia.pagoOk = true; guardar(); render(); };
 Cas.guiaNombre = () => { const v = $('#g-nombre').value.trim(); if (!v) { toast('Escribe tu nombre como sale en el banco, o elige dejarlo para después.'); return; } S.nombre = v; Cas.wz(4); };
 Cas.terminarGuia = () => {
@@ -209,7 +216,14 @@ Cas.vAyuda = () => `<div class="encabezado"><h1>Ayuda</h1><p class="muted">Todo 
 document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') cerrar(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') { const d = $('#dlg'); if ((!d || d.hidden) && !$('#modal').hidden) cerrar(); Cas.cerrarMenu(); } });
 (async function arranque() {
-  try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* visor sin permiso: la app sigue */ }
+  try {
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      const habia = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('sw.js').then(r => { try { r.update(); } catch (e) { /* sin red */ } }).catch(() => {});
+      /* cuando llega una versión nueva, se avisa: la pantalla abierta sigue siendo la anterior hasta recargar */
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia) Cas.avisoVersion(); });
+    }
+  } catch (e) { /* visor sin permiso: la app sigue */ }
   try { if (!window.crypto || !crypto.subtle) throw new Error('sin cifrado'); await Boveda.existe(); } catch (e) {
     $('#app').innerHTML = `<div class="centrado"><div class="card bloqueo"><h2>Este navegador no permite cifrar datos</h2><p class="muted">Abre Mi CFO en Chrome, Edge o Safari, desde su dirección segura (https).</p></div></div>`; return; }
   render();

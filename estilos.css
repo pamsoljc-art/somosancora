@@ -249,3 +249,11 @@ footer .legal{display:flex;justify-content:space-between;font-size:12px;color:#8
 .tj.orienta .im span{font:400 150px 'Cormorant Garamond',serif;color:var(--hondo)}
 @media(max-width:900px){.g6{grid-template-columns:1fr 1fr;gap:40px 16px}.tj h3{font-size:26px}}
 @media(max-width:560px){.g6{grid-template-columns:1fr}}
+
+/* video de demostración del producto */
+.demo{padding:110px 0 0;text-align:center}
+.demo h2{font:400 clamp(40px,4.4vw,60px)/1.02 'Cormorant Garamond',serif;margin:16px 0 44px}
+.demo h2 i{color:var(--arcilla)}
+.demo video{display:block;width:100%;max-width:1040px;height:auto;aspect-ratio:16/9;margin:0 auto;border-radius:18px;border:1px solid var(--linea);background:#F6F4EF;box-shadow:0 30px 70px -40px rgba(46,42,37,.55)}
+.demo .nota{font:400 14px/1.5 Inter;color:var(--gris);margin-top:18px}
+@media(max-width:900px){.demo{padding:80px 0 0}.demo video{border-radius:12px}}

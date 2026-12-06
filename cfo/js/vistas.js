@@ -146,6 +146,8 @@ const Vistas = (() => {
   }
   function mRevisar() {
     const v = $('#vista'), p = M.pend; if (!p) return mSubir();
+    /* recuerda si la persona abrió o cerró la lista de compras, para no moverla al redibujar */
+    const dc = v.querySelector('details.compras'); if (dc) dc.addEventListener('toggle', () => { compAb = dc.open; });
     const lista = k => k === 'in' ? p.entradas : p.salidas;
     const cambio = e => {
       const b = e.target.closest('[data-acc]'); if (!b) return; const a = b.dataset.acc;
