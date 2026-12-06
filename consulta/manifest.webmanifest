@@ -1,0 +1,16 @@
+{
+  "name": "Mi consulta · Áncora",
+  "short_name": "Mi consulta",
+  "description": "Agenda, fichas, consentimientos y cobros, cifrados solo en tu computador.",
+  "lang": "es-CL",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F3EE",
+  "theme_color": "#2E4148",
+  "icons": [
+    { "src": "icons/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
