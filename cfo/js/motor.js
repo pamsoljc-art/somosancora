@@ -257,7 +257,7 @@ const Motor = (() => {
     ['Transporte', /\buber\b|cabify|didi|copec|shell|petrobras|aramco|\bmetro\b|\bbip\b|peaje|autopista|estacionam|parking|bencina|\btag\b|costanera|vespucio|revision tecnica|permiso de circulacion/, 'Bencina, locomoción, apps de viaje, peajes.'],
     ['Suscripciones y software', /netflix|spotify|google|apple\.com|icloud|grammarly|openai|chatgpt|perplexity|anthropic|claude|adobe|canva|microsoft|youtube|disney|hbo|max\.com|amazon prime|prime video|notion|dropbox|zoom|cloudflare|render/, 'Streaming, apps y programas que pagas todos los meses.'],
     ['Educación y formación', /colegio|universidad|instituto|matricula|arancel|\bcurso\b|udemy|coursera|platzi|diplomado|magister|postitulo|seminario|jardin infantil/, 'Colegio, universidad, cursos y formación.'],
-    ['Salud', /farmacia|cruz verde|c\. verde|cl\. alemana|salcobrand|ahumada|clinica|isapre|fonasa|medic|dental|laborator|psicol|optica|kinesi|integramedica|redsalud/, 'Farmacia, consultas, exámenes, isapre o Fonasa.'],
+    ['Salud', /farmacia|cruz verde|c\. verde|\bcv \d{2,4}\b|cl\. alemana|salcobrand|ahumada|clinica|isapre|fonasa|medic|dental|laborator|psicol|optica|kinesi|integramedica|redsalud/, 'Farmacia, consultas, exámenes, isapre o Fonasa.'],
     ['Seguros', /seguro|metlife|consorcio|mapfre|\bsura\b|\bhdi\b|liberty|zurich|bci seguros/, 'Seguros de vida, auto, hogar o complementario.'],
     ['Trabajo', /cowork|supervision|notaria|contador|contabilidad|imprenta|arriendo box|arriendo oficina|colegio de psicologos/, 'Lo que gastas para poder trabajar: box u oficina, supervisión, materiales, contador.'],
     ['Familia y personas', /pension de alimentos|pension alimenticia|mesada/, 'Pensión de alimentos, mesadas, aportes a familiares.'],
@@ -317,10 +317,17 @@ const Motor = (() => {
     return d.split(' ').slice(0, 3).join(' ') || n0;
   }
   /* nombre corto de un comercio, para recordar su categoría */
-  function claveCompra(desc) {
+  function claveCompraBase(desc) {
     let d = norm(desc).replace(/^cargo por compra en /, '').replace(/^((compra|pago|web|pos|redcompra|tbk|transbank|payu|sumup|dlocal|ebanx)[\s*:.\-]+)+/, '').replace(/^(nacional|internacional|debito|nac\.?|int\.?)\s+/, '');
-    d = d.replace(/\b\d{1,2}[\/\-]\d{1,2}([\/\-]\d{2,4})?\b/g, ' ').replace(/\b\d{4,}\b/g, ' ').replace(/[*#]+/g, ' ').replace(/\s+/g, ' ').trim();
-    return d.split(' ').slice(0, 3).join(' ') || norm(desc);
+    return d.replace(/\b\d{1,2}[\/\-]\d{1,2}([\/\-]\d{2,4})?\b/g, ' ').replace(/\b\d{4,}\b/g, ' ').replace(/[*#]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  /* clave antigua (hasta 1.0.2): se sigue leyendo para no perder lo que la persona ya enseñó */
+  function claveCompraV1(desc) { return claveCompraBase(desc).split(' ').slice(0, 3).join(' ') || norm(desc); }
+  /* desde 1.0.3: sin el prefijo "vd" (venta con débito) ni números de local, para que "CV 371" y "CV 52" sean el mismo comercio */
+  function claveCompra(desc) {
+    const d = claveCompraBase(desc).replace(/^(vd|vta\.?|venta)\s+/, '');
+    const t = d.split(' ').filter(x => x && !/^\d+$/.test(x));
+    return t.slice(0, 3).join(' ') || d.split(' ').slice(0, 3).join(' ') || norm(desc);
   }
   function partesNombre() { return norm(S.nombre).split(' ').filter(p => p.length > 2); }
   function esFamilia(desc) {
@@ -371,7 +378,7 @@ const Motor = (() => {
     const cuentas = [...new Set(rows.map(r => r.cuenta || 'Cuenta'))];
     const agrupar = (filtro, clave) => {
       const g = {};
-      rows.filter(filtro).forEach(r => { const k = clave(r.desc); (g[k] = g[k] || { k, total: 0, n: 0, ej: r.desc }).total += Math.abs(r.monto); g[k].n++; });
+      rows.filter(filtro).forEach(r => { const k = clave(r.desc); (g[k] = g[k] || { k, total: 0, n: 0, ej: r.desc, f0: r.fecha, f1: r.fecha }).total += Math.abs(r.monto); g[k].n++; if (r.fecha < g[k].f0) g[k].f0 = r.fecha; if (r.fecha > g[k].f1) g[k].f1 = r.fecha; });
       return Object.values(g).sort((a, b) => b.total - a.total);
     };
     const entradas = agrupar(r => r.monto > 0, contraparte).map(x => Object.assign(x, {
@@ -384,7 +391,7 @@ const Motor = (() => {
     }));
     /* compras que no reconocí (o que la persona ya movió de categoría alguna vez) */
     const compras = agrupar(r => r.monto < 0 && !esRevisable(norm(r.desc)), claveCompra).map(x => {
-      const propia = E.catc[x.k] || R['catc:' + x.k];
+      const v1 = claveCompraV1(x.ej); const propia = E.catc[x.k] || R['catc:' + x.k] || E.catc[v1] || R['catc:' + v1];
       return Object.assign(x, { cat: propia || categoria(x.ej), tocada: !!propia });
     }).filter(x => x.tocada || x.cat === 'Otros');
     return { mes, rows, cuentas, entradas, salidas, compras, otros: otros || 0 };

@@ -10,6 +10,10 @@ const Vistas = (() => {
   const corto = c => CORTO[c] || c;
   const re = () => { const y = window.scrollY; render(); try { window.scrollTo(0, y); } catch (e) { /* visor */ } };
   let leyendo = false, errSubir = '', anioSel = null;
+  /* la lista de compras queda como la persona la dejó (abierta o cerrada) mientras revisa */
+  let compAb = null;
+  const MESC = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const cuando = e => { if (!e.f0 || !e.f0.getDate) return ''; const a = e.f0, b = e.f1 || a; return (a.getDate() === b.getDate() && a.getMonth() === b.getMonth() ? a.getDate() : a.getDate() + ' al ' + b.getDate()) + ' ' + MESC[b.getMonth()] + ' · '; };
 
   /* ---------- gráficos ---------- */
   function torta(segs, tam = 150) {
@@ -132,8 +136,8 @@ const Vistas = (() => {
       <div class="card filas">${p.salidas.map((e, i) => fila('out', e, i)).join('')}</div>
       <p class="muted pie-lista">Si es un gasto, elige en qué se fue: vivienda, supermercado, salud, familia… Las compras con tarjeta de débito las ordeno sola.</p>` : ''}
 
-      ${p.compras.length ? `<details class="compras"${p.compras.length <= 4 ? ' open' : ''}><summary>Compras que no reconocí <span class="muted">· ${p.compras.length} · ${f(p.compras.reduce((t, x) => t + x.total, 0))}</span></summary>
-      <div class="card filas">${p.compras.map((e, i) => `<div class="fila"><div class="fila-main"><div class="quien"><b>${esc(cap(e.k))}</b><span>${e.n} ${e.n > 1 ? 'compras' : 'compra'} · ${esc(e.ej)}</span></div><div class="monto">${f(e.total)}</div></div><div class="fila-ops">${selCat('catc', i, e.cat)}</div></div>`).join('')}</div>
+      ${p.compras.length ? `<details class="compras"${(compAb === null ? p.compras.length <= 4 : compAb) ? ' open' : ''}><summary>Compras que no reconocí <span class="muted">· ${p.compras.length} · ${f(p.compras.reduce((t, x) => t + x.total, 0))}</span></summary>
+      <div class="card filas">${p.compras.map((e, i) => `<div class="fila"><div class="fila-main"><div class="quien"><b>${esc(cap(e.k))}</b><span>${e.n} ${e.n > 1 ? 'compras' : 'compra'} · ${cuando(e)}${esc(e.ej)}</span></div><div class="monto">${f(e.total)}</div></div><div class="fila-ops">${selCat('catc', i, e.cat)}</div></div>`).join('')}</div>
       <p class="muted pie-lista">Es opcional. Si no eliges, quedan en Otros.</p></details>` : ''}
 
       ${sinCat ? `<p class="aviso-cat">${sinCat === 1 ? 'Queda 1 transferencia' : `Quedan ${sinCat} transferencias`} sin categoría. Puedes seguir igual y corregirlo después.</p>` : ''}
@@ -148,13 +152,13 @@ const Vistas = (() => {
       if (e.type === 'click') {
         if (a === 'tipo' && b.tagName === 'BUTTON') { lista(b.dataset.k)[+b.dataset.i].tipo = b.dataset.v; re(); }
         else if (a === 'sumar') elegir();
-        else if (a === 'cancelar') { const c = p.corrigiendo; M.cancelar(); ir(c ? 'mes' : 'subir'); }
-        else if (a === 'ok') { const mes = M.confirmarMes(); ir('mes'); toast('Listo. ' + cap(M.mlabel(mes)) + ' quedó en tu panel.'); }
+        else if (a === 'cancelar') { compAb = null; const c = p.corrigiendo; M.cancelar(); ir(c ? 'mes' : 'subir'); }
+        else if (a === 'ok') { compAb = null; const mes = M.confirmarMes(); ir('mes'); toast('Listo. ' + cap(M.mlabel(mes)) + ' quedó en tu panel.'); }
         return;
       }
       if (a === 'tipo' && b.value) { lista(b.dataset.k)[+b.dataset.i].tipo = b.value; re(); }
       else if (a === 'cat' && b.value) { p.salidas[+b.dataset.i].cat = b.value; re(); }
-      else if (a === 'catc' && b.value) { const c = p.compras[+b.dataset.i]; c.cat = b.value; c.tocada = true; re(); }
+      else if (a === 'catc' && b.value) { const c = p.compras[+b.dataset.i]; c.cat = b.value; c.tocada = true; compAb = true; re(); }
       else if (a === 'ret') { p.entradas[+b.dataset.i].ret = b.checked; re(); }
       else if (a === 'pago') { M.fijarPago(b.value); re(); }
     };
