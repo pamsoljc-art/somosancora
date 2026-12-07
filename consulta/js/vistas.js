@@ -2,7 +2,7 @@
 const NAV = [['hoy', 'Hoy'], ['agenda', 'Agenda'], ['pacientes', 'Pacientes'], ['cobros', 'Cobros y boletas'], ['ayuda', 'Ayuda'], ['ajustes', 'Ajustes'], ['como', 'Cómo funciona']];
 function shell(ruta, body) {
   return `<div class="shell"><aside class="side">
-    <div class="logo">Mi consulta<b>.</b></div><div class="sub">por Áncora</div>
+    <div class="logo">Mi consulta<b>.</b></div><div class="sub">de Somos Áncora</div>
     <nav class="nav">${NAV.map(([k, l]) => `<a href="#/${k}" class="${ruta === k ? 'on' : ''}">${ic(k)}${l}</a>`).join('')}</nav>
     <div class="sep"></div>
     <button class="switch" onclick="cerrarConLlave()">${ic('lock', 13)} Cerrar con llave</button>
@@ -127,7 +127,7 @@ function vAgenda() {
       ${dias.map(f => `<div class="dh ${f === H ? 'today' : ''}">${DN[d(f).getDay()]}<b>${d(f).getDate()}</b>${feriado(f) ? `<span class="tiny" style="display:block;color:var(--alerta)">${feriado(f)}</span>` : ''}</div>`).join('')}
       ${horas.map(h => `<div class="hh">${h}</div>${dias.map(f => cell(f, h)).join('')}`).join('')}
     </div></div>
-    <div class="legend"><span style="--c:#E2E7DD">Confirmada</span><span style="--c:#F1E0D6">Por confirmar</span><span style="--c:#ECE8E1">Realizada</span><span style="--c:#E3DDD2">Bloqueado por ti</span></div>
+    <div class="legend"><span style="--c:#EEF0EA">Confirmada</span><span style="--c:#F3E9E1">Por confirmar</span><span style="--c:#EFEEE8">Realizada</span><span style="--c:#D7DAD0">Bloqueado por ti</span></div>
     <p class="small muted" style="margin-top:14px">Haz clic en una hora libre para agendar, o en una sesión para enviar el recordatorio, marcar asistencia y pago. Los feriados fijos aparecen marcados; los que cambian de fecha cada año, bloquéalos tú.</p>`);
 }
 function msgRecordatorio(c) {

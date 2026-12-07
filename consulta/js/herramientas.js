@@ -21,27 +21,27 @@ function pdfConsent(pid) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' }); const M = 22, W = 210 - 2 * M; let y = 24;
   const salto = h => { if (y + h > 272) { doc.addPage(); y = 24; } };
   const parrafo = (t, size = 10.5, estilo = 'normal', fuente = 'helvetica', gap = 2.2) => { doc.setFont(fuente, estilo); doc.setFontSize(size); const ls = doc.splitTextToSize(pdfTxt(t), W); ls.forEach(l => { salto(size * 0.5); doc.text(l, M, y); y += size * 0.45; }); y += gap; };
-  doc.setTextColor(46, 42, 37);
+  doc.setTextColor(44, 43, 39);
   doc.setFont('times', 'normal'); doc.setFontSize(12); doc.text(pdfTxt(S.pro.nombre || ''), M, y); y += 5;
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(110, 103, 93); doc.text(pdfTxt([S.pro.titulo, S.pro.modalidad].filter(Boolean).join(' · ')), M, y); y += 12; doc.setTextColor(46, 42, 37);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(92, 90, 82); doc.text(pdfTxt([S.pro.titulo, S.pro.modalidad].filter(Boolean).join(' · ')), M, y); y += 12; doc.setTextColor(44, 43, 39);
   parrafo('Consentimiento informado para atención psicológica', 17, 'normal', 'times', 4);
-  doc.setDrawColor(217, 207, 195); doc.line(M, y - 2, M + W, y - 2); y += 4;
+  doc.setDrawColor(227, 225, 217); doc.line(M, y - 2, M + W, y - 2); y += 4;
   parrafo(`Paciente: ${p.nombre}${p.rut ? '  ·  RUT: ' + p.rut : ''}`, 10.5, 'bold', 'helvetica', 1);
   parrafo(`Fecha: ${p.consent.estado === 'firmado' ? fFull(p.consent.fecha) : '____ / ____ / ________'}`, 10.5, 'normal', 'helvetica', 5);
   bloquesConsent().forEach(b => { if (b.titulo) { salto(12); parrafo(b.titulo, 11, 'bold', 'helvetica', 0.5); } parrafo(b.texto); });
   y += 4;
   if (p.consent.estado === 'firmado') {
-    salto(30); doc.setFillColor(226, 231, 221); doc.roundedRect(M, y, W, 24, 2, 2, 'F'); y += 7;
+    salto(30); doc.setFillColor(238, 240, 234); doc.roundedRect(M, y, W, 24, 2, 2, 'F'); y += 7;
     parrafo('Registro de firma', 10.5, 'bold', 'helvetica', 0.5);
     parrafo(`Firmado el ${fFull(p.consent.fecha)} a las ${p.consent.hora || '--:--'}. ${p.consent.via}. Texto versión ${p.consent.version}.`, 10, 'normal', 'helvetica', 6);
   } else {
-    salto(46); y += 14; doc.setDrawColor(46, 42, 37);
+    salto(46); y += 14; doc.setDrawColor(44, 43, 39);
     doc.line(M, y, M + 75, y); doc.line(M + W - 75, y, M + W, y); y += 5;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text('Firma del paciente', M, y); doc.text(pdfTxt('Firma ' + (S.pro.nombre || 'profesional')), M + W - 75, y); y += 14;
     doc.line(M, y, M + 75, y); y += 5; doc.text('Nombre y RUT del paciente (o de su representante)', M, y);
   }
   const n = doc.getNumberOfPages();
-  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110, 103, 93); doc.text(pdfTxt(`Generado con Mi consulta · texto versión ${S.consent.version} · página ${i} de ${n}`), M, 287); }
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(92, 90, 82); doc.text(pdfTxt(`Generado con Mi consulta · texto versión ${S.consent.version} · página ${i} de ${n}`), M, 287); }
   const nombre = `Consentimiento - ${p.nombre}${p.consent.estado === 'firmado' ? ' (firmado)' : ''}.pdf`;
   descargar(nombre, doc.output('blob'), 'application/pdf');
   log(p.consent.estado === 'firmado' ? 'Descargó el consentimiento con registro de firma' : 'Descargó el consentimiento para firmar', pid); guardar();
@@ -260,7 +260,7 @@ const AYUDA = {
     '<b>En Mac con Safari (versión 17 o más nueva):</b> menú Archivo → «Agregar al Dock». Hazlo sí o sí: si usas Safari sin instalarla, Safari puede borrar los datos de sitios que no visitas en una semana.',
     'Desde ese momento ábrela desde su ícono, como cualquier programa. No necesitas internet.',
     'Tus datos quedan en ese navegador y ese computador. No borres los «datos de sitios» del navegador; si lo haces, se borran también tus fichas, y solo tu respaldo las recupera.'], 'Volver a Ajustes', "location.hash='#/ajustes'"],
-  pacientes: ['Agregar a tus pacientes actuales', 'Tú subes tus pacientes en tu computador. Nadie de Áncora ve ni recibe ese archivo.', [
+  pacientes: ['Agregar a tus pacientes actuales', 'Tú subes tus pacientes en tu computador. Nadie de Somos Áncora ve ni recibe ese archivo.', [
     'Abre tu Excel o Google Sheets con tus pacientes. Basta una fila por paciente con nombre, RUT, correo y teléfono. Desde Google Sheets: Archivo → Descargar → Excel o CSV.',
     'Ve a Pacientes y pulsa «Importar planilla». Elige el archivo.',
     'Mi consulta reconoce las columnas sola. Revisa la vista previa, corrige lo que no calce y pulsa «Importar».',
@@ -318,7 +318,7 @@ function vComo() {
       <div><b>Boleta y mes</b>Ves qué boletas faltan, cuánto apartar para impuesto y descargas el mes.</div>
     </div>
     <div class="grid g3">
-      <div class="card"><h2>Dónde están tus datos</h2><p class="small muted">Solo en este computador, cifrados con tu contraseña (AES de 256 bits). No hay servidor: Áncora no recibe nada. Por eso el respaldo mensual es tan importante.</p></div>
+      <div class="card"><h2>Dónde están tus datos</h2><p class="small muted">Solo en este computador, cifrados con tu contraseña (AES de 256 bits). No hay servidor: Somos Áncora no recibe nada. Por eso el respaldo mensual es tan importante.</p></div>
       <div class="card"><h2>Qué cubre de la ley</h2><p class="small muted">Ficha por paciente, reservada y conservada (Ley 20.584). Consentimiento registrado con fecha y versión. Datos sensibles cifrados y con registro de accesos (Ley 21.719).</p></div>
       <div class="card"><h2>Qué no hace todavía</h2><p class="small muted">No emite boletas en el SII (eso solo se puede en el SII), no cobra con tarjeta y no envía recordatorios solo. La Agenda en línea, con reservas y recordatorios automáticos, viene después.</p></div>
     </div>`);
@@ -345,7 +345,7 @@ function vBienvenida() {
     <div class="wa"><div class="b">Hola Valentina, te recuerdo tu sesión con ${esc(S.pro.nombre || 'tu psicóloga')} el martes 15 de diciembre a las 10:00.\n\nResponde 1 para confirmar o 2 si necesitas cambiarla.</div><div class="t">Lo envías tú, con un clic</div></div>
     <label class="f" style="margin-top:14px"><span>Avisarme</span><select onchange="setPro('rec',this.value)"><option value="24" ${S.pro.rec === '24' ? 'selected' : ''}>24 horas antes</option><option value="48" ${S.pro.rec === '48' ? 'selected' : ''}>48 horas antes</option></select></label>
     <div class="sepbox" style="margin-top:16px"><h3>¿Quieres que salgan solos?</h3><p class="small muted">Viene la Agenda en línea: tus pacientes reservan solos y los recordatorios salen automáticos. Te avisaremos cuando esté disponible.</p></div>`;
-  if (n === 6) b = `<h2>Tus pacientes actuales</h2><p class="small muted" style="margin-bottom:14px">Los subes tú. El archivo se lee aquí, en tu computador, y no sale de él: nadie de Áncora lo ve ni lo recibe.</p>
+  if (n === 6) b = `<h2>Tus pacientes actuales</h2><p class="small muted" style="margin-bottom:14px">Los subes tú. El archivo se lee aquí, en tu computador, y no sale de él: nadie de Somos Áncora lo ve ni lo recibe.</p>
     ${W.importados ? `<div class="aviso-f ok">${W.importados} pacientes importados en tu computador. Puedes revisarlos en Pacientes.</div>` : ''}
     <div class="opt ${W.plan === 'xlsx' ? 'on' : ''}" onclick="S.wizard.plan='xlsx';render()"><b>Subir mi planilla</b><span class="small muted">Excel o CSV. Mi consulta reconoce las columnas sola: nombre, RUT, correo, teléfono.</span></div>
     ${W.plan === 'xlsx' ? `<button class="btn sm" style="margin:-2px 0 12px" onclick="importar()">Elegir archivo…</button>` : ''}

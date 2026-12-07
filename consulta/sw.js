@@ -1,5 +1,5 @@
 /* Mi consulta · funciona sin internet. Cambia VERSION en cada actualización. */
-const VERSION = 'mi-consulta-v1.0.0';
+const VERSION = 'mi-consulta-v1.0.1';
 const ARCHIVOS = ['./', 'index.html', 'app.css', 'manifest.webmanifest',
   'js/boveda.js', 'js/licencia.js', 'js/base.js', 'js/vistas.js', 'js/herramientas.js',
   'vendor/jspdf.umd.min.js', 'vendor/xlsx.mini.min.js',

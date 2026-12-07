@@ -1,4 +1,4 @@
-/* Mi consulta · Escritorio v1 · Áncora. Base: utilidades, estado, guardado, entrada. */
+/* Mi consulta · Escritorio v1 · Somos Áncora. Base: utilidades, estado, guardado, entrada. */
 const VERSION = '1.0.0';
 const DN = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const DNL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -141,7 +141,7 @@ function bloqueInstalar() {
 
 /* ---------- pantallas de entrada (antes de abrir la bóveda) ---------- */
 function topAncora(extra) {
-  return `<header class="anc-top"><div class="anc-wrap"><div class="logo" style="color:var(--tinta)">Mi consulta<b>.</b> <span class="small muted" style="font-family:var(--sans)">por Áncora</span></div><div class="small muted">${extra || ''}</div></div></header>`;
+  return `<header class="anc-top"><div class="anc-wrap"><div class="logo" style="color:var(--tinta)">Mi consulta<b>.</b> <span class="small muted" style="font-family:var(--sans)">de Somos Áncora</span></div><div class="small muted">${extra || ''}</div></div></header>`;
 }
 const WP = ['Activar', 'Tu consulta', 'Tu horario', 'Consentimiento', 'Recordatorios', 'Tus pacientes', 'Listo'];
 function pasosWz(n) { return `<div class="wz">${WP.map((x, k) => `<span class="${k + 1 === n ? 'on' : k + 1 < n ? 'ok' : ''}">${x}</span>`).join('')}</div>`; }
@@ -152,7 +152,7 @@ function vEntrada() {
   return `${topAncora()}<div class="anc-wrap entrada">
     <div class="eyebrow">Bienvenida</div>
     <h1 style="font-size:50px;max-width:720px">Tu consulta en orden, <i>y tus fichas solo en tu computador</i>.</h1>
-    <p class="muted" style="max-width:600px;margin:14px 0 30px">Mi consulta guarda tu agenda, tus fichas, los consentimientos y los cobros cifrados en este computador. Nada se envía a internet: ni Áncora puede verlos.</p>
+    <p class="muted" style="max-width:600px;margin:14px 0 30px">Mi consulta guarda tu agenda, tus fichas, los consentimientos y los cobros cifrados en este computador. Nada se envía a internet: ni Somos Áncora puede verlos.</p>
     <div class="grid g2" style="max-width:860px">
       <button class="card opcion" onclick="ENTRADA='activar';render()"><h2>Es mi primera vez</h2><p class="small muted">Tengo mi clave de licencia (MC-…) del correo de compra. Unos 15 minutos.</p><span class="btn solid sm">Empezar</span></button>
       <button class="card opcion" onclick="ENTRADA='restaurar';render()"><h2>Ya la uso en otro computador</h2><p class="small muted">Tengo mi archivo de respaldo y mi contraseña. Recupero todo aquí.</p><span class="btn sm">Restaurar un respaldo</span></button>
@@ -166,7 +166,7 @@ function vActivar() {
     <label class="f"><span>Clave de licencia</span><input type="text" id="aclave" autocomplete="off" spellcheck="false" placeholder="MC-XXXX-XXXX-XXXX" value="${esc(ACT.clave)}" style="font-family:ui-monospace,monospace;text-transform:uppercase"></label>
     <label class="f"><span>Contraseña para abrir Mi consulta (mínimo 8 caracteres)</span><input type="password" id="ap1" autocomplete="new-password" value="${esc(ACT.p1)}"></label>
     <label class="f"><span>Repite la contraseña</span><input type="password" id="ap2" autocomplete="new-password" value="${esc(ACT.p2)}"></label>
-    <div class="aviso-f">Con esta contraseña se cifran tus fichas. <b>Anótala en papel y guárdala en un lugar seguro.</b> Si la olvidas, nadie puede recuperarla, ni Áncora.</div>
+    <div class="aviso-f">Con esta contraseña se cifran tus fichas. <b>Anótala en papel y guárdala en un lugar seguro.</b> Si la olvidas, nadie puede recuperarla, ni Somos Áncora.</div>
     <label class="f"><span>¿Dónde guardarás tu respaldo mensual?</span><select id="aresp"><option value="pendrive" ${ACT.resp === 'pendrive' ? 'selected' : ''}>En un pendrive o disco externo</option><option value="nube" ${ACT.resp === 'nube' ? 'selected' : ''}>En mi nube personal (iCloud, Google Drive, OneDrive)</option></select></label>
     <label class="check"><input type="checkbox" id="aacep" ${ACT.acepta ? 'checked' : ''}> Acepto la licencia de uso. Mis fichas quedan solo en este computador y yo soy la responsable de guardarlas y respaldarlas.</label>
     ${ACT.error ? `<div class="aviso-f bad" role="alert">${esc(ACT.error)}</div>` : ''}
