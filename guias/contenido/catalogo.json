@@ -1,0 +1,29 @@
+{
+ "v": 1,
+ "guias": [
+  {
+   "id": "freud-narcisismo",
+   "coleccion": "Freud 1914–1915: narcisismo, pulsión y represión",
+   "titulo": "Introducción del narcisismo",
+   "autor": "Sigmund Freud",
+   "anio": "1914",
+   "referencia": "AE, XIV, págs. 65–98"
+  },
+  {
+   "id": "freud-pulsiones",
+   "coleccion": "Freud 1914–1915: narcisismo, pulsión y represión",
+   "titulo": "Pulsiones y destinos de pulsión",
+   "autor": "Sigmund Freud",
+   "anio": "1915",
+   "referencia": "AE, XIV, págs. 105–134"
+  },
+  {
+   "id": "freud-represion",
+   "coleccion": "Freud 1914–1915: narcisismo, pulsión y represión",
+   "titulo": "La represión",
+   "autor": "Sigmund Freud",
+   "anio": "1915",
+   "referencia": "AE, XIV, págs. 135–152"
+  }
+ ]
+}
