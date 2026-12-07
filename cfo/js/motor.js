@@ -104,6 +104,57 @@ const Motor = (() => {
     }
     return null;
   }
+  /* ---------- estado de cuenta de tarjeta de crédito ----------
+     Formato que usan los emisores en Chile: I. Información general, II. Detalle, III. Información de pago.
+     Solo se leen las filas del detalle de movimientos; cupos, comprobante de pago y vencimientos se ignoran.
+     Recibe el documento como líneas de texto, venga de PDF o de Excel. */
+  const esEstadoTarjeta = cab => /estado de cuenta/.test(cab) && /cupo (total|utilizado|disponible|compras)|monto (total )?facturado|monto minimo a pagar|pagar hasta|periodo facturado/.test(cab) && !/cuenta (corriente|vista|rut)/.test(cab.slice(0, 400));
+  const RE_TC_NAC = /(\d{1,2}\/\d{1,2}\/\d{2,4})\s+(.+?)\s+\$?\s*(-?\d[\d.]*)\s+\$?\s*(-?\d[\d.]*)\s+(\d{1,2})\s*\/\s*(\d{1,2})\s+\$?\s*(-?\d[\d.]*)\s*$/;
+  const RE_TC_SIMPLE = /(\d{1,2}\/\d{1,2}\/\d{2,4})\s+(.+?)((?:\s+\$\s*-?\d[\d.]*)+)\s*$/;
+  const RE_TC_INT = /(?:^|\s)(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s+(.+?)\s+(-?[\d.]*\d,\d{2})\s+(-?[\d.]*\d,\d{2})\s*$/;
+  function leerTarjeta(textos) {
+    const todo = norm(textos.join(' '));
+    const usd = /estado de cuenta internacional/.test(todo) || /monto us\$/.test(todo);
+    const fechasDe = t => (String(t).match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || []).map(x => parseDate(x)).filter(Boolean);
+    /* fecha de cierre: "Período Facturado ... hasta" o, si no, "Fecha Estado de Cuenta" */
+    let cierre = null;
+    for (const t of textos) { const n = norm(t); if (/periodo facturado/.test(n) && !/anterior|proximo/.test(n)) { const ds = fechasDe(t); cierre = ds.length >= 2 ? ds[1] : ds[0]; if (cierre) break; } }
+    if (!cierre) for (const t of textos) if (/fecha (del )?estado de cuenta/.test(norm(t))) { cierre = fechasDe(t)[0]; if (cierre) break; }
+    /* el estado de cuenta entero cuenta para un solo mes: el que ocupa la mayor parte del período facturado */
+    const mes = cierre ? claveMes(new Date(cierre.getFullYear(), cierre.getMonth(), cierre.getDate() - 15)) : null;
+    const entero = t => parseInt(String(t).replace(/\./g, ''), 10) || 0;
+    const limpia = d => String(d).replace(/^\d{4}\s+(?=\S)/, '').replace(/^\d{6,}\s+/, '').replace(/\s*TASA\s+INT\.?.*$/i, '').replace(/\s+/g, ' ').trim();
+    const out = []; let dentro = false, pagos = 0;
+    for (const t of textos) {
+      const n = norm(t);
+      if (!dentro) { if (/descripcion operacion|periodo actual/.test(n)) dentro = true; continue; }
+      if (/^iii\b|vencimiento proximos|costos por atraso/.test(n)) break;
+      let m, fecha, desc, v, cuota = '';
+      if (usd) {
+        if (!(m = t.match(RE_TC_INT))) continue;
+        const f = m[1].split('/'); if (!+f[0] || !+f[1]) continue;
+        if (f[2]) fecha = parseDate(m[1]); else { const ref = cierre || new Date(); let y = ref.getFullYear(); if (+f[1] > ref.getMonth() + 1) y--; fecha = new Date(y, +f[1] - 1, +f[0]); }
+        desc = limpia(m[2]).replace(/\s+([A-Z]{2}|\d{2})$/, ''); v = parseAmt(m[4]) || 0;
+        if (/^total |comisiones, otros cargos/.test(norm(desc))) continue;
+      } else {
+        if ((m = t.match(RE_TC_NAC))) { fecha = parseDate(m[1]); desc = limpia(m[2]); v = entero(m[7]); if (+m[6] > 1) cuota = ' · cuota ' + (+m[5]) + ' de ' + (+m[6]); }
+        else if ((m = t.match(RE_TC_SIMPLE))) { fecha = parseDate(m[1]); desc = limpia(m[2]); const a = m[3].match(/-?\d[\d.]*/g); v = entero(a[a.length - 1]); }
+        else continue;
+      }
+      if (!fecha || !v || !desc) continue;
+      if (v < 0) {
+        /* lo que pagaste a la tarjeta no es ingreso ni gasto: el gasto son las compras */
+        if (/\bpago\b|\babono\b/.test(norm(desc))) { pagos++; continue; }
+        desc = 'Devolución en tarjeta ' + desc;
+      } else desc += cuota;
+      const r = { fecha, desc, tc: 1 }; if (mes) r.mes = mes;
+      if (usd) r.usd = -v; else r.monto = -v;
+      out.push(r);
+    }
+    out.tc = { usd, pagos, vacia: !out.length && (pagos > 0 || /total compras|total operaciones/.test(todo)) };
+    return out;
+  }
+  const celdaTxt = c => c instanceof Date ? [c.getDate(), c.getMonth() + 1, c.getFullYear()].map((x, i) => String(x).padStart(i < 2 ? 2 : 4, '0')).join('/') : String(c ?? '');
   async function leerArchivo(file) {
     const XLSX = await cargarXlsx();
     const buf = await file.arrayBuffer();
@@ -117,6 +168,8 @@ const Motor = (() => {
     let best = null;
     for (const n of wb.SheetNames) {
       const aoa = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: true });
+      const tx = aoa.map(row => row.map(celdaTxt).filter(x => x.trim()).join(' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+      if (esEstadoTarjeta(norm(tx.slice(0, 140).join(' ')))) return leerTarjeta(tx);
       const rows = readRows(aoa);
       if (rows && (!best || rows.length > best.length)) best = rows;
     }
@@ -162,9 +215,9 @@ const Motor = (() => {
   async function leerPdf(file) {
     const lineas = await lineasPdf(await file.arrayBuffer(), file.name);
     const cab = norm(lineas.slice(0, 140).map(l => l.items.map(i => i.s).join(' ')).join(' '));
-    const esEstado = /estado de cuenta/.test(cab) && /cupo (total|utilizado|disponible|compras)|monto (total )?facturado|monto minimo a pagar|pagar hasta|periodo facturado/.test(cab) && !/cuenta (corriente|vista|rut)/.test(cab.slice(0, 400));
     const esNoFacturado = /movimientos no facturados|proxima facturacion|cuotas pendientes/.test(cab) && /tarjeta|valor cuota/.test(cab);
-    if (esEstado || esNoFacturado) { const er = new Error('tarjeta'); er.tarjeta = true; throw er; }
+    if (esNoFacturado) { const er = new Error('tarjeta'); er.tarjeta = true; throw er; }
+    if (esEstadoTarjeta(cab)) return leerTarjeta(lineas.map(l => l.items.map(i => i.s).join(' ').replace(/\s+/g, ' ').trim()));
     const anio = anioDe(lineas);
     let col = {};
     for (const l of lineas) {
@@ -182,6 +235,8 @@ const Motor = (() => {
     const out = [];
     for (const l of lineas) {
       const its = l.items; if (its.length < 3) continue;
+      /* cabeceras con fecha y monto que no son movimientos: saldo inicial, período de la cartola, fecha de emisión */
+      if (/saldo (inicial|anterior|final)|fecha (de )?emision|\bdesde\b.*\bhasta\b/.test(norm(its.map(i => i.s).join(' ')))) continue;
       let fecha = null; const usados = new Set();
       for (let i = 0; i < its.length && !fecha; i++) {
         const t = its[i].s, t3 = [t, its[i + 1] && its[i + 1].s, its[i + 2] && its[i + 2].s].filter(Boolean).join(' ');
@@ -253,17 +308,17 @@ const Motor = (() => {
     ['Supermercado y almacén', /jumbo|lider|unimarc|tottus|santa isabel|acuenta|supermerc|mayorista|ekono|almacen|minimarket|botilleria|vinoteca|okm|oxxo|ok market|panaderia|carniceria|verduleria|feria/, 'Comida y cosas de la casa.'],
     ['Mascotas', /\bpet\b|mascota|veterin|petco|superzoo|pet ?happy/, 'Comida, veterinario y cuidados.'],
     ['Comida fuera y delivery', /uber ?eats|rappi|pedidos ?ya|restaur|cafe|starbucks|mcdonald|burger|sushi|pizz|juan valdez|delivery|fuente de soda|\bbar\b/, 'Restaurantes, cafés y pedidos a domicilio.'],
-    ['Viajes y entretención', /latam|sky ?airline|jetsmart|pasajebus|turbus|pullman|hotel|hostal|airbnb|booking|despegar|cabana|cine|ticket|passline|teatro|museo|steam|playstation|nintendo|gimnasio|smart ?fit/, 'Pasajes, alojamiento, panoramas, deporte.'],
+    ['Viajes y entretención', /latam|sky ?airline|jetsmart|iberia|air france|american airlines|copa airlines|aerolinea|cocha|pasajebus|turbus|pullman|hotel|hostal|airbnb|booking|despegar|cabana|cine|ticket|passline|teatro|museo|steam|playstation|nintendo|gimnasio|smart ?fit/, 'Pasajes, alojamiento, panoramas, deporte.'],
     ['Transporte', /\buber\b|cabify|didi|copec|shell|petrobras|aramco|\bmetro\b|\bbip\b|peaje|autopista|estacionam|parking|bencina|\btag\b|costanera|vespucio|revision tecnica|permiso de circulacion/, 'Bencina, locomoción, apps de viaje, peajes.'],
     ['Suscripciones y software', /netflix|spotify|google|apple\.com|icloud|grammarly|openai|chatgpt|perplexity|anthropic|claude|adobe|canva|microsoft|youtube|disney|hbo|max\.com|amazon prime|prime video|notion|dropbox|zoom|cloudflare|render/, 'Streaming, apps y programas que pagas todos los meses.'],
-    ['Educación y formación', /colegio|universidad|instituto|matricula|arancel|\bcurso\b|udemy|coursera|platzi|diplomado|magister|postitulo|seminario|jardin infantil/, 'Colegio, universidad, cursos y formación.'],
+    ['Educación y formación', /colegio|universidad|instituto|alianza franc|matricula|arancel|\bcurso\b|udemy|coursera|platzi|diplomado|magister|postitulo|seminario|jardin infantil/, 'Colegio, universidad, cursos y formación.'],
     ['Salud', /farmacia|cruz verde|c\. verde|\bcv \d{2,4}\b|cl\. alemana|salcobrand|ahumada|clinica|isapre|fonasa|medic|dental|laborator|psicol|optica|kinesi|integramedica|redsalud/, 'Farmacia, consultas, exámenes, isapre o Fonasa.'],
-    ['Seguros', /seguro|metlife|consorcio|mapfre|\bsura\b|\bhdi\b|liberty|zurich|bci seguros/, 'Seguros de vida, auto, hogar o complementario.'],
+    ['Seguros', /seguro|aseguradora|metlife|consorcio|mapfre|\bsura\b|\bhdi\b|liberty|zurich|bci seguros/, 'Seguros de vida, auto, hogar o complementario.'],
     ['Trabajo', /cowork|supervision|notaria|contador|contabilidad|imprenta|arriendo box|arriendo oficina|colegio de psicologos/, 'Lo que gastas para poder trabajar: box u oficina, supervisión, materiales, contador.'],
     ['Familia y personas', /pension de alimentos|pension alimenticia|mesada/, 'Pensión de alimentos, mesadas, aportes a familiares.'],
-    ['Compras', /zara|falabella|ripley|paris|h&m|mercadolibre|mercado libre|amazon|aliexpress|shein|temu|sodimac|easy|ikea|etsy|sephora|\bmp\b|tienda|libreria|casa ideas|ferreteria|homecenter|construmart/, 'Ropa, cosas para la casa, tecnología, regalos.'],
+    ['Compras', /zara|falabella|ripley|paris|h&m|mercadolibre|mercado libre|amazon|aliexpress|shein|temu|sodimac|easy|ikea|buscalibre|maconline|etsy|sephora|\bmp\b|tienda|libreria|casa ideas|ferreteria|homecenter|construmart/, 'Ropa, cosas para la casa, tecnología, regalos.'],
     ['Impuestos y previsión', /pago sii|\bsii\b|tesoreria|\btgr\b|formulario 29|\bf29\b|previred|\bafp\b|cotizacion/, 'SII, Tesorería, cotizaciones.'],
-    ['Intereses y comisiones', /interes|comision|sobregiro|mantencion|impuesto|timbre|cargo int/, 'Lo que te cobra el banco.'],
+    ['Intereses y comisiones', /interes|comision|sobregiro|mantencion|impuesto|timbre|cargo int|servicio de actividad|desgr/, 'Lo que te cobra el banco.'],
     ['Efectivo (giros)', /\bgiro\b|cajero|retiro efectivo/, 'Plata que sacaste del cajero.'],
     ['Otros', null, 'Lo que no calza en ninguna otra.']
   ];
@@ -275,11 +330,13 @@ const Motor = (() => {
   const isTransfer = d => /^(\d{6,}k? )?(transf|trans\.|traspaso|tef )|transferencia/.test(d);
   const isCosto = d => /interes|impuesto|comision|sobregiro|mantencion/.test(d);
   const isHipoteca = d => /hipotecario|pago (de )?dividendo|dividendo hip/.test(d);
-  const isDeuda = d => !isCosto(d) && !isHipoteca(d) && (isTarjeta(d) || /linea (de )?credito|pago (automatico )?(de )?t\.? ?(de )?credito|cuota (de )?credito|credito (de )?consumo|pago (de )?credito|avance en cuotas/.test(d));
+  const isDeuda = d => !isCosto(d) && !isHipoteca(d) && (isTarjeta(d) || /linea (de )?credito|pago (automatico )?(de )?t\.? ?(de )?credito|cuota (de )?credito|credito (de )?consumo|pago (de )?credito|avance en cuotas|^pago (de )?cuota\b/.test(d));
   const isAhorro = d => !/^cargo por compra|compra nacional|^web |^compra /.test(d) && /cuentamatica|cuenta (de )?ahorro|deposito a plazo|fondos? mutuos?|fintual|racional|\bapv\b|traspaso a inversion|compra (de )?(fondos|acciones)/.test(d);
   const isPropia = d => /traspaso (con|desde|a) (la )?cuenta n|cuentamatica/.test(d);
   /* movimientos de salida por los que vale la pena preguntar */
   const esRevisable = d => isTransfer(d) || isDeuda(d) || isAhorro(d) || isHipoteca(d);
+  /* lo comprado con tarjeta de crédito siempre es una compra, diga lo que diga la glosa */
+  const revisable = r => !r.tc && esRevisable(norm(r.desc));
 
   /* tipos que la persona puede elegir. 'p' = botón principal; el resto va en "Más" */
   const TIN = {
@@ -313,12 +370,13 @@ const Motor = (() => {
     if (bm) return bm[1].split(' ').slice(0, 3).join(' ');
     const rem = n0.match(/^(remuneracion|sueldo)\s+(.+)/); if (rem) return 'Sueldo · ' + rem[2].split(' ').slice(0, 3).join(' ');
     let d = n0.replace(/^\d{6,}k?\s+/, '').replace(/^(transf(erencia)?\.?|trans\.)\s*(fondos )?/, 'transf ').replace(/^(transf(erencia)?\.?( electronica)?( de fondos)?|traspaso|tef)\s*(recibida\s*)?(de|desde|para|a)?\s*/, '');
-    d = d.replace(/\b\d{6,}\b/g, '').trim();
+    /* fuera números largos y RUT con su dígito verificador ("14759724-K") */
+    d = d.replace(/\b\d{6,}(-[\dk])?(?=\s|$)/g, '').replace(/(^|\s)[.\-]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
     return d.split(' ').slice(0, 3).join(' ') || n0;
   }
   /* nombre corto de un comercio, para recordar su categoría */
   function claveCompraBase(desc) {
-    let d = norm(desc).replace(/^cargo por compra en /, '').replace(/^((compra|pago|web|pos|redcompra|tbk|transbank|payu|sumup|dlocal|ebanx)[\s*:.\-]+)+/, '').replace(/^(nacional|internacional|debito|nac\.?|int\.?)\s+/, '');
+    let d = norm(desc).replace(/ · cuota \d+ de \d+$/, '').replace(/ \(us\$ [\d.,]+\)$/, '').replace(/^cargo por compra en /, '').replace(/^((compra|pago|web|pos|redcompra|tbk|transbank|payu|sumup|dlocal|ebanx)[\s*:.\-]+)+/, '').replace(/^(nacional|internacional|debito|nac\.?|int\.?)\s+/, '');
     return d.replace(/\b\d{1,2}[\/\-]\d{1,2}([\/\-]\d{2,4})?\b/g, ' ').replace(/\b\d{4,}\b/g, ' ').replace(/[*#]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
   /* clave antigua (hasta 1.0.2): se sigue leyendo para no perder lo que la persona ya enseñó */
@@ -338,7 +396,9 @@ const Motor = (() => {
     if (!String(S.nombre || '').trim()) return false;
     const parts = partesNombre(); const d = norm(desc);
     if (!parts.length) return false;
-    const w = new Set(d.split(/[^a-z0-9]+/)); const tiene = x => w.has(x) || d.includes(' ' + x) || d.startsWith(x);
+    const w = new Set(d.split(/[^a-z0-9]+/)); const ult = d.split(/[^a-z0-9]+/).filter(Boolean).pop() || '';
+    /* el banco suele cortar el final de la glosa: "CHARL" vale por "CHARLES" */
+    const tiene = x => w.has(x) || d.includes(' ' + x) || d.startsWith(x) || (ult.length >= 4 && x.startsWith(ult));
     /* el primer nombre tiene que estar, más al menos un apellido: así un familiar con tus apellidos no queda como "Mía" */
     if (!tiene(parts[0])) return false;
     return parts.length === 1 || parts.slice(1).some(tiene);
@@ -385,12 +445,12 @@ const Motor = (() => {
       tipo: E.in[x.k] || R['in:' + x.k] || tipoEntradaAuto(x),
       ret: x.k in E.ret ? !!E.ret[x.k] : retienePorDefecto(x.k)
     }));
-    const salidas = agrupar(r => r.monto < 0 && esRevisable(norm(r.desc)), contraparte).map(x => Object.assign(x, {
+    const salidas = agrupar(r => r.monto < 0 && revisable(r), contraparte).map(x => Object.assign(x, {
       tipo: E.out[x.k] || R['out:' + x.k] || tipoSalidaAuto(x),
       cat: E.cat[x.k] || R['cat:' + x.k] || catAuto(x.ej) || ''
     }));
     /* compras que no reconocí (o que la persona ya movió de categoría alguna vez) */
-    const compras = agrupar(r => r.monto < 0 && !esRevisable(norm(r.desc)), claveCompra).map(x => {
+    const compras = agrupar(r => r.monto < 0 && !revisable(r), claveCompra).map(x => {
       const v1 = claveCompraV1(x.ej); const propia = E.catc[x.k] || R['catc:' + x.k] || E.catc[v1] || R['catc:' + v1];
       return Object.assign(x, { cat: propia || categoria(x.ej), tocada: !!propia });
     }).filter(x => x.tocada || x.cat === 'Otros');
@@ -408,9 +468,10 @@ const Motor = (() => {
 
   /* recibe filas recién leídas, elige el mes y deja lista la revisión */
   function prepararRevision(rows) {
-    const cnt = {}; rows.forEach(r => { const k = claveMes(r.fecha); cnt[k] = (cnt[k] || 0) + 1; });
+    const mesDe = r => r.mes || claveMes(r.fecha);
+    const cnt = {}; rows.forEach(r => { const k = mesDe(r); cnt[k] = (cnt[k] || 0) + 1; });
     const mes = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0];
-    const nuevas = rows.filter(r => claveMes(r.fecha) === mes);
+    const nuevas = rows.filter(r => mesDe(r) === mes);
     /* juntar con las otras cuentas ya cargadas de ese mes (si se vuelve a subir la misma cuenta, se reemplaza) */
     const previas = (pend && pend.mes === mes) ? pend.rows : ((S.movs || {})[mes] || []).map(r => Object.assign({}, r, { fecha: new Date(r.fecha) }));
     const cuentasNuevas = [...new Set(nuevas.map(r => r.cuenta))];
@@ -451,7 +512,7 @@ const Motor = (() => {
       const k = contraparte(r.desc), e = idx.e.get(k);
       return { k, sentido: 'in', tipo: (e && e.tipo) || 'otro', ret: !!(e && e.ret), cat: '' };
     }
-    if (esRevisable(d)) {
+    if (revisable(r)) {
       const k = contraparte(r.desc), g = idx.s.get(k);
       const tipo = (g && g.tipo) || (isDeuda(d) ? 'deuda' : 'gasto');
       return { k, sentido: 'out', revisable: true, tipo, cat: tipo === 'gasto' ? ((g && g.cat) || SIN_CAT) : '' };
@@ -496,7 +557,7 @@ const Motor = (() => {
 
   function guardarMes(p) {
     S.movs = S.movs || {};
-    S.movs[p.mes] = p.rows.map(r => ({ fecha: (r.fecha instanceof Date ? r.fecha : new Date(r.fecha)).toISOString(), desc: r.desc, monto: r.monto, cuenta: r.cuenta || 'Cuenta' }));
+    S.movs[p.mes] = p.rows.map(r => Object.assign({ fecha: (r.fecha instanceof Date ? r.fecha : new Date(r.fecha)).toISOString(), desc: r.desc, monto: r.monto, cuenta: r.cuenta || 'Cuenta' }, r.tc ? { tc: 1 } : {}));
     S.meses[p.mes] = Object.assign(resumir(p), { cuentas: p.cuentas || [], elec: eleccionesDe(p) });
   }
   /* guarda lo revisado y recuerda las respuestas para la próxima vez */
@@ -538,22 +599,48 @@ const Motor = (() => {
   }
 
   /* ---------- leer archivos subidos ---------- */
+  async function pedirDolar(nombre) {
+    for (let i = 0; i < 3; i++) {
+      const t = await pedirTexto(i ? 'Escribe solo el número, por ejemplo 950' : 'Esta tarjeta está en dólares', {
+        boton: 'Usar ese valor', valor: S.dolar ? String(S.dolar) : '', placeholder: 'Ej.: 950',
+        ayuda: nombre + '. Para sumar estas compras a tu mes las paso a pesos. Escribe a cuántos pesos pagaste (o vas a pagar) cada dólar. Es una estimación: el valor exacto lo fija tu banco el día que pagas.'
+      });
+      if (t == null) return null;
+      const v = parseFloat(String(t).replace(/[^\d,.]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.'));
+      if (v >= 100 && v <= 5000) { S.dolar = v; return v; }
+    }
+    return null;
+  }
   async function procesar(files) {
-    const todas = [], malos = [];
+    const todas = [], malos = [], vacias = [];
     for (const f of files) {
       const esPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
       try {
-        const rows = esPdf ? await leerPdf(f) : await leerArchivo(f); if (!rows || !rows.length) throw 0;
+        let rows = esPdf ? await leerPdf(f) : await leerArchivo(f);
+        if (rows && rows.tc) {
+          if (!rows.length && rows.tc.vacia) { vacias.push(f.name); continue; }
+          if (!rows.length) { const er = new Error('tarjeta'); er.tarjeta = true; throw er; }
+          if (rows.tc.usd) {
+            const v = await pedirDolar(f.name); if (!v) { const er = new Error('dolar'); er.dolar = true; throw er; }
+            const us = x => 'US$ ' + Math.abs(x).toFixed(2).replace('.', ',');
+            rows = rows.map(r => Object.assign({}, r, { monto: Math.round(r.usd * v), desc: r.desc + ' (' + us(r.usd) + ')' }));
+          }
+        }
+        if (!rows || !rows.length) throw 0;
         const cuenta = f.name.replace(/\.[^.]+$/, ''); rows.forEach(r => r.cuenta = cuenta); todas.push(...rows);
-      } catch (e) { malos.push({ n: f.name, pdf: esPdf, clave: e && e.clave, tarjeta: e && e.tarjeta }); }
+      } catch (e) { malos.push({ n: f.name, pdf: esPdf, clave: e && e.clave, tarjeta: e && e.tarjeta, dolar: e && e.dolar }); }
     }
+    const sinMov = vacias.length ? 'El estado de cuenta «' + vacias.join('», «') + '» no trae movimientos en ese período: no hay nada que sumar.' : '';
+    const MAL_TARJETA = 'Ese archivo es de una tarjeta de crédito, pero no pude leer sus movimientos. Mi CFO lee el estado de cuenta mensual de la tarjeta (nacional o internacional), en PDF o Excel. Los "movimientos no facturados" no sirven: espera el estado de cuenta del mes.';
     if (!todas.length) {
       const pdf = malos.some(x => x.pdf);
       return {
-        ok: false, error: malos.some(x => x.tarjeta) ? 'Ese archivo es de una tarjeta de crédito (estado de cuenta o movimientos de la tarjeta). Por ahora Mi CFO lee cartolas de cuenta corriente, vista o RUT; las tarjetas llegan en una próxima actualización. Lo que pagaste de la tarjeta ya aparece en la cartola de tu cuenta.'
+        ok: false, error: malos.some(x => x.tarjeta) ? MAL_TARJETA
+          : malos.some(x => x.dolar) ? 'No sumé la tarjeta en dólares porque faltó el valor del dólar. Vuelve a subirla cuando lo tengas.'
+          : sinMov ? sinMov
           : malos.some(x => x.clave) ? 'Ese PDF tiene clave y no pude abrirlo. Vuelve a subirlo y escribe la clave, o descarga la cartola en Excel.'
           : pdf ? 'No pude leer los movimientos de ese PDF. Si es una foto o un escaneo no puedo leerlo; prueba descargando la cartola en Excel desde la web de tu banco.'
-            : 'No pude encontrar los movimientos en ese archivo. ¿Es la cartola de cuenta corriente, vista o RUT, con columnas de fecha, descripción y montos?'
+            : 'No pude encontrar los movimientos en ese archivo. ¿Es la cartola de tu cuenta o el estado de cuenta de tu tarjeta, con columnas de fecha, descripción y montos?'
       };
     }
     const r = prepararRevision(todas);
@@ -561,8 +648,11 @@ const Motor = (() => {
     if (!r.rows) return { ok: false, error: rep.join('. ') + ', que ya está en ' + mlabel(r.mes) + '. No lo sumé dos veces.' };
     const avisos = [];
     if (rep.length) avisos.push(rep.join('. ') + '. Lo conté una sola vez.');
-    if (malos.some(x => x.tarjeta)) avisos.push('Dejé fuera el archivo de tarjeta de crédito (' + malos.filter(x => x.tarjeta).map(x => x.n).join(', ') + '): por ahora leo cartolas de cuenta.');
-    const otrosMalos = malos.filter(x => !x.tarjeta);
+
+    if (sinMov) avisos.push(sinMov);
+    if (malos.some(x => x.tarjeta)) avisos.push('No pude leer el archivo de tarjeta de crédito (' + malos.filter(x => x.tarjeta).map(x => x.n).join(', ') + '): sirve el estado de cuenta mensual, no los movimientos no facturados.');
+    if (malos.some(x => x.dolar)) avisos.push('No sumé la tarjeta en dólares (' + malos.filter(x => x.dolar).map(x => x.n).join(', ') + ') porque faltó el valor del dólar.');
+    const otrosMalos = malos.filter(x => !x.tarjeta && !x.dolar);
     if (otrosMalos.length) avisos.push('No pude leer: ' + otrosMalos.map(x => x.n).join(', '));
     return { ok: true, aviso: avisos.join(' ') };
   }
@@ -653,6 +743,6 @@ const Motor = (() => {
     get pend() { return pend; }, cancelar() { pend = null; },
     procesar, prepararRevision, resumir, confirmarMes, reabrir, borrarMes, recalcular, fijarRetiene, fijarPago,
     mesesOrdenados, presupuestoDe, promedioCat, hayPresupuesto, totalesAnio, exportarMes, exportarAnio, cargarDemo,
-    _interno: { readRows, contraparte, claveCompra, categoria, catAuto, parseDate, leerArchivo, leerPdf }
+    _interno: { readRows, contraparte, claveCompra, categoria, catAuto, parseDate, leerArchivo, leerPdf, leerTarjeta, esMio }
   };
 })();

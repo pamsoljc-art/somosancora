@@ -73,7 +73,7 @@ const Vistas = (() => {
         <input id="nombre" value="${esc(S.nombre)}" placeholder="Ej: Ana María Soto" autocomplete="off">
         <span class="muted">Sirve para reconocer cuando te transfieres plata a ti misma, que no es ingreso ni gasto.</span>
       </div>
-      <p class="muted nota-tarjeta">Por ahora leo cartolas de cuenta corriente, cuenta vista y CuentaRUT. El estado de cuenta de la tarjeta de crédito llegará en una actualización.</p>
+      <p class="muted nota-tarjeta">Leo cartolas de cuenta corriente, cuenta vista y CuentaRUT, y el estado de cuenta mensual de tu tarjeta de crédito, en pesos o en dólares. Súbelas juntas para ver el mes completo.</p>
       ${ks.length ? `<h2>Meses que ya tienes</h2><div class="chips">${ks.slice().reverse().map(k => `<button class="chip" data-acc="ver-mes" data-mes="${k}">${cap(M.mlabel(k))}</button>`).join('')}</div>`
         : `<p class="demo-l"><button class="link" data-acc="demo">Probar con cartolas de ejemplo</button> <span class="muted">· datos inventados, tres meses</span></p>`}
     </div>`;
@@ -124,6 +124,7 @@ const Vistas = (() => {
       <h1>${p.corrigiendo ? 'Corrige' : 'Revisa'} ${M.mlabel(p.mes)}</h1>
       <p class="lead">Leí ${p.rows.length} movimientos${p.cuentas.length > 1 ? ` de ${p.cuentas.length} cuentas` : ''}. Dime qué es cada transferencia; la próxima vez me acuerdo sola.${p.otros ? ` <span class="muted">(La cartola traía días de otro mes; los dejé fuera. Sube ese mes aparte.)</span>` : ''}</p>
       <div class="cuentas">${p.cuentas.map(c => `<span class="chip fijo">${esc(c)}</span>`).join('')}<button class="link" data-acc="sumar">+ Sumar otra cuenta de este mes</button></div>
+      ${p.rows.some(r => r.tc) ? `<p class="muted pie-lista">Tarjeta de crédito: cada compra cuenta en el mes en que te la cobraron${p.rows.some(r => / · cuota \d+ de \d+/.test(r.desc)) ? '; de las compras en cuotas sumo solo la cuota de este mes' : ''}. Lo que pagaste a la tarjeta no lo sumo de nuevo.</p>` : ''}
 
       <h2 class="hq">Lo que entró ${ayuda(M.TIN)}</h2>
       <div class="pago"><label for="pago">Mis clientes</label><select id="pago" data-acc="pago">
@@ -134,7 +135,7 @@ const Vistas = (() => {
 
       ${p.salidas.length ? `<h2 class="hq">Transferencias y pagos que hiciste ${ayuda(M.TOUT, ayudaCats())}</h2>
       <div class="card filas">${p.salidas.map((e, i) => fila('out', e, i)).join('')}</div>
-      <p class="muted pie-lista">Si es un gasto, elige en qué se fue: vivienda, supermercado, salud, familia… Las compras con tarjeta de débito las ordeno sola.</p>` : ''}
+      <p class="muted pie-lista">Si es un gasto, elige en qué se fue: vivienda, supermercado, salud, familia… Las compras con tarjeta las ordeno sola.</p>` : ''}
 
       ${p.compras.length ? `<details class="compras"${(compAb === null ? p.compras.length <= 4 : compAb) ? ' open' : ''}><summary>Compras que no reconocí <span class="muted">· ${p.compras.length} · ${f(p.compras.reduce((t, x) => t + x.total, 0))}</span></summary>
       <div class="card filas">${p.compras.map((e, i) => `<div class="fila"><div class="fila-main"><div class="quien"><b>${esc(cap(e.k))}</b><span>${e.n} ${e.n > 1 ? 'compras' : 'compra'} · ${cuando(e)}${esc(e.ej)}</span></div><div class="monto">${f(e.total)}</div></div><div class="fila-ops">${selCat('catc', i, e.cat)}</div></div>`).join('')}</div>

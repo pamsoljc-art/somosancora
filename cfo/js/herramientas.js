@@ -4,7 +4,7 @@ Cas.PAGOS = {
   total: ['Me pagan el total y yo pago el impuesto', 'A mi cuenta llega el monto completo de la boleta. El impuesto lo pago yo.'],
   mixto: ['Unos sí y otros no', 'Algunos clientes me retienen y otros me pagan el total, por ejemplo los del extranjero.']
 };
-Cas.BANCOS = ['BICE', 'BancoEstado', 'Falabella', 'Santander', 'tarjeta CMR'];
+Cas.BANCOS = ['BICE', 'BancoEstado', 'Falabella', 'Santander', 'Scotiabank', 'tarjeta CMR'];
 Cas.pasosCartola = () => `<ol class="pasos">
   <li>Entra a la página web de tu banco desde el computador, con tu RUT y tu clave.</li>
   <li>Ve a tu cuenta (corriente, vista o RUT) o a tu tarjeta.</li>
@@ -186,6 +186,7 @@ Cas.cambiarClaveOk = async () => {
 /* ---------- ayuda ---------- */
 Cas.FAQ = [
   ['¿Cómo bajo mi cartola del banco?', () => `${Cas.pasosCartola()}${Cas.notaBancos()}`],
+  ['¿Puedo subir mi tarjeta de crédito?', () => `<p>Sí. Sube el <b>estado de cuenta mensual</b> de la tarjeta, en PDF o Excel, junto con la cartola de tu cuenta. Los "movimientos no facturados" no sirven: espera el estado de cuenta del mes.</p><ul><li>Cada compra cuenta en el mes en que te la cobraron, no el día que pasaste la tarjeta.</li><li>De las compras en cuotas sumo solo la cuota de ese mes.</li><li>Lo que pagaste a la tarjeta no lo sumo como gasto: el gasto son las compras.</li><li>Si la tarjeta está en dólares, te pregunto a cuántos pesos pagaste el dólar y dejo esas compras como una cuenta aparte. Es una estimación: el valor exacto lo fija tu banco el día que pagas.</li></ul>`],
   ['¿Qué archivos y bancos lee Mi CFO?', () => `<p>Lee cartolas en PDF, Excel y CSV. Está probada con ${Cas.BANCOS.slice(0, -1).join(', ')} y ${Cas.BANCOS.slice(-1)}. Si tu banco no aparece, prueba con el archivo Excel o CSV.</p>`],
   ['El PDF de BancoEstado me pide una clave', () => `<p>Es normal: BancoEstado protege la cartola en PDF con una clave. Suele ser los últimos 4 dígitos de tu RUT, sin el dígito verificador. Mi CFO te la pide al subir el archivo y no la guarda.</p>`],
   ['¿Para qué sirve mi nombre como aparece en el banco?', () => `<p>Cuando te transfieres plata entre tus propias cuentas, la cartola muestra tu nombre. Así Mi CFO reconoce esos traspasos y no los cuenta como ingreso ni como gasto. Lo cambias en Ajustes.</p>`],
