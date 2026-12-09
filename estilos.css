@@ -275,3 +275,12 @@ footer .legal{display:flex;justify-content:space-between;font-size:12px;color:#8
 footer .firma{display:block;margin-top:14px;font:italic 400 19px 'Cormorant Garamond',serif;color:var(--rosa)}
 @media(max-width:900px){.nos{padding:90px 0 80px}}
 nav .izq a{white-space:nowrap}
+.bio{padding:60px 0 120px}.bio-g{display:grid;grid-template-columns:240px 1fr;gap:64px;align-items:start;margin-top:48px;max-width:980px}
+.bio-foto{width:240px;height:240px;border-radius:50%;object-fit:cover;display:block}
+.bio h1{font:400 clamp(44px,5vw,72px)/1 'Cormorant Garamond',serif;margin:18px 0 12px}
+.bio .cargo{font-size:15px;color:var(--musgo);letter-spacing:.02em;margin-bottom:40px}
+.bio h2{font:italic 400 30px 'Cormorant Garamond',serif;color:var(--arcilla);margin:34px 0 12px}
+.bio p{color:var(--gris);font-size:17px;line-height:1.7;max-width:640px;margin-bottom:14px}.bio p a{text-decoration:underline;text-underline-offset:3px}
+.bio .enl{margin-top:30px}
+footer a.firma{margin-top:14px}
+@media(max-width:900px){.bio-g{grid-template-columns:1fr;gap:32px}.bio-foto{width:180px;height:180px}.bio{padding:30px 0 80px}}
