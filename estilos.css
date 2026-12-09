@@ -270,3 +270,8 @@ footer .legal{display:flex;justify-content:space-between;font-size:12px;color:#8
 .pc .nota{margin-top:auto;font-size:14px;color:var(--arcilla)}.pc.b .nota{color:#2C2B27}
 .precios .pie{margin-top:28px;font-size:14px;color:var(--gris);max-width:720px}
 @media(max-width:900px){.pp{grid-template-columns:1fr}.precios{padding:80px 0}}
+
+.nos{padding:130px 0 120px;text-align:center}.nos h2{font:400 clamp(40px,4.6vw,68px)/1.04 'Cormorant Garamond',serif;margin:22px auto 30px}.nos h2 i{color:var(--musgo)}.nos p{max-width:660px;margin:0 auto 18px;color:var(--gris);font-size:17px;line-height:1.7}
+footer .firma{display:block;margin-top:14px;font:italic 400 19px 'Cormorant Garamond',serif;color:var(--rosa)}
+@media(max-width:900px){.nos{padding:90px 0 80px}}
+nav .izq a{white-space:nowrap}
