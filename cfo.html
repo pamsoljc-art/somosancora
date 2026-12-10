@@ -3,7 +3,78 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Forum&family=Questrial&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261209f"><link rel="stylesheet" href="carrito.css?v=2"></head><body>
+<link rel="stylesheet" href="estilos.css?v=20261210b"><link rel="stylesheet" href="compacto.css"><style>
+.fL{padding:70px 0}.fL .wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:56px;align-items:start}
+.fL h2{margin:12px 0 0!important}
+.chk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:22px 40px}
+.chk li{display:flex;gap:14px;align-items:flex-start}
+.ck{flex:0 0 22px;width:22px;height:22px;margin-top:2px}.ck rect{fill:#D7DAD0;stroke:none}.ck path{fill:none;stroke:#6F7D6E;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .6s ease calc(var(--d,0ms) + 250ms)}
+.chk li.vis .ck path{stroke-dashoffset:0}
+.chk b{display:block;font:400 22px/1.15 'Forum',serif;color:var(--tinta,#2C2B27);margin-bottom:4px}.chk span{font-size:14.5px;color:var(--gris);line-height:1.5}
+.planesL{background:#F6F4EF;padding:70px 0;border-top:1px solid var(--linea)}
+.planesL .cab{text-align:center;margin-bottom:34px}.planesL h2{font:400 clamp(40px,4.4vw,60px)/1.02 'Forum',serif;margin:12px 0 0}.planesL h2 i{color:var(--arcilla)}
+.planesL .pq4{display:grid;grid-template-columns:.9fr 1fr 1fr 1fr;gap:16px}
+.pk{position:relative;border:1px solid #BEC5B6;padding:34px 24px 24px;display:flex;flex-direction:column;background:transparent;transition:transform .35s ease,box-shadow .35s ease,background .35s ease,border-color .35s}
+.pk:hover{transform:translateY(-6px);background:#fff;border-color:#6F7D6E;box-shadow:0 24px 50px -32px rgba(46,42,37,.45)}
+.pk .t{position:absolute;top:-14px;left:0;right:0;text-align:center;margin:0}.pk .t span{background:#F6F4EF;padding:0 14px;font:400 26px/1 'Forum',serif;color:var(--tinta,#2C2B27);transition:background .35s}
+.pk:hover .t span{background:linear-gradient(#F6F4EF 50%,#fff 50%)}
+.pk .k{font-size:12px;color:#8E6E58;margin:6px 0 10px;display:block}
+.pk ul{list-style:none;padding:0;margin:0 0 22px}.pk li{font-size:14px;color:var(--gris);padding:5px 0 5px 16px;position:relative}.pk li:before{content:'';position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:#C6A287}
+.pk .pqp{margin-top:auto;border-top:1px solid #D7DAD0;padding-top:16px;text-align:center}.pk .pqp b{font:400 38px/1 'Forum',serif;font-weight:400}.pk .pqp small{font-size:13px;color:var(--gris)}.pk .pqp em{display:block;font:normal 13px 'Questrial';color:var(--gris);margin-top:6px}
+.pk.nota{border-color:#D9C2B0;background:#EFE6DD}.pk.nota .t span{background:linear-gradient(#F6F4EF 50%,#EFE6DD 50%)}.pk.nota p{font-size:14px;color:#5b554c;margin:10px 0 0;line-height:1.5}.pk.nota:hover{transform:none;box-shadow:none;background:#EFE6DD;border-color:#D9C2B0}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease var(--d,0ms),transform .7s ease var(--d,0ms)}.rv.vis{opacity:1;transform:none}
+.pk.rv.vis:hover{transform:translateY(-6px)}.pk.nota.rv.vis:hover{transform:none}
+@media(max-width:900px){.fL .wrap,.chk,.planesL .pq4{grid-template-columns:1fr}.planesL .pq4{gap:30px}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.ck path{stroke-dashoffset:0;transition:none}.pk{transition:none}}
+
+/* Lo que hace por ti: franjas de color que se abren */
+.fL{padding:60px 0}.fL .wrap{align-items:center}
+.chk{grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
+.chk li{flex-direction:column;gap:0;border-radius:16px;padding:16px 18px;cursor:default;outline:none;transition:background .3s,transform .3s,box-shadow .3s}
+.chk li>div{width:100%}
+.chk li .ck{position:absolute;opacity:0}
+.chk li{position:relative}
+.chk b{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:20px;margin:0}
+.chk b:after{content:'+';font:300 22px/1 'Questrial';opacity:.6;transition:transform .3s}
+.chk span{display:block;max-height:0;overflow:hidden;opacity:0;transition:max-height .45s ease,opacity .3s ease,margin .3s;font-size:13.5px}
+.chk li:hover span,.chk li:focus span,.chk li:focus-within span{max-height:140px;opacity:1;margin-top:8px}
+.chk li:hover b:after,.chk li:focus b:after{transform:rotate(45deg)}
+.chk li:hover,.chk li:focus{transform:translateY(-3px);box-shadow:0 18px 36px -26px rgba(46,42,37,.5)}
+.chk li:nth-child(1){background:#BEC5B6}.chk li:nth-child(2){background:#D9C2B0}.chk li:nth-child(3){background:#6F7D6E}
+.chk li:nth-child(4){background:#C6A287}.chk li:nth-child(5){background:#8E6E58}.chk li:nth-child(6){background:#D7DAD0}
+.chk li:nth-child(3) b,.chk li:nth-child(5) b{color:#F6F4EF}.chk li:nth-child(3) span,.chk li:nth-child(5) span{color:#EFE9E1}
+.chk li:nth-child(1) span,.chk li:nth-child(2) span,.chk li:nth-child(4) span,.chk li:nth-child(6) span{color:#3d3a34}
+.fL .pista{font-size:13px;color:var(--gris);margin-top:14px}
+@media(hover:none){.chk span{max-height:none;opacity:1;margin-top:8px}.chk b:after{display:none}}
+.pagar{display:grid;gap:8px;margin-top:16px}.pagar .btn{text-align:center;justify-content:center;width:100%;box-sizing:border-box}
+</style>
+<script>document.addEventListener('DOMContentLoaded',()=>{const els=document.querySelectorAll('.rv,section .wrap>h2');if(!('IntersectionObserver'in window)){els.forEach(e=>e.classList.add('vis'));return}const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e))});</script><style id="lista">
+.fL{background:#ECE1D8;padding:56px 0}
+.fL .wrap{grid-template-columns:.8fr 1.2fr;align-items:center}
+.chk{grid-template-columns:1fr 1fr;gap:4px 36px}
+.chk li{background:none!important;box-shadow:none!important;transform:none!important;padding:10px 0;border-radius:0;flex-direction:row;gap:14px;align-items:flex-start;border-bottom:1px solid rgba(46,42,37,.12)}
+.chk li .ck{position:static;opacity:1;flex:0 0 26px;width:26px;height:26px;margin-top:0}
+.chk li .ck rect{fill:#6F7D6E}.chk li .ck path{stroke:#fff;stroke-width:2.4}
+.chk li:nth-child(even) .ck rect{fill:#B07A5E}
+.chk b{font:400 15px/1.7 'Questrial'!important;letter-spacing:.06em;text-transform:uppercase;color:#2E2A25!important}
+.chk b:after{content:'+';color:#8E6E58}
+.chk span{color:#4a463f!important;font-size:14px}
+</style><style id="planesfondo">
+.planesL{background:#D7DAD0;border-top:0}
+.pk{background:#F7F3EE;border-color:#A3AE9A}
+.pk .t span{background:linear-gradient(#D7DAD0 50%,#F7F3EE 50%)}
+.pk:hover .t span{background:linear-gradient(#D7DAD0 50%,#fff 50%)}
+.pk.nota{background:#ECE1D8;border-color:#C6A287}.pk.nota .t span{background:linear-gradient(#D7DAD0 50%,#ECE1D8 50%)}.pk.nota:hover{background:#ECE1D8;border-color:#C6A287}
+</style><style id="movil">
+@media(hover:none){.fL .pista{display:none}}
+@media(max-width:900px){.fL .wrap,.demo .wrap,.chk,.planesL .pq4{grid-template-columns:1fr!important}.fL .wrap{gap:24px}.chk{gap:0}.planesL .pq4{gap:30px}.planesL h2{font-size:40px}.chk b{font-size:14px!important}}
+</style><style id="planes3">
+.planesL .pq3{display:grid;grid-template-columns:.9fr 1fr 1fr;gap:16px}
+.pk .pronto{display:block;text-align:center;font-size:13px;color:#8E6E58;margin-top:16px}
+.pk .pagar .agregar{margin:0}
+.pk ul.guias-elige{margin:0 0 22px}.pk .guias-elige li{padding:10px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--linea)}.pk .guias-elige li:before{display:none}
+@media(max-width:900px){.planesL .pq3{grid-template-columns:1fr!important;gap:30px}}
+</style><link rel="stylesheet" href="carrito.css?v=2"></head><body>
 <div class="aviso">Herramientas para profesionales de la salud mental y para independientes. <a href="/#caminos">¿Atiendes por tu cuenta o tienes un centro?</a></div>
 <header id="top"><div class="wrap"><nav>
  <div class="izq"><a href="/">Inicio</a><a href="/#herramientas">Herramientas</a><a href="/#caminos">Independientes y centros</a></div>
@@ -12,25 +83,26 @@
 </nav></div></header>
 <section class="sh"><div class="wrap"><div class="grid">
  <div><span class="miga"><a href="/">Inicio</a> · <a href="/#herramientas">Herramientas</a> · CFO para independientes</span>
-  <span class="eyebrow">02 · Para independientes</span><h1>CFO<i>para independientes.</i></h1><p class="lead">Tus finanzas de independiente en simple: ingresos, boletas de honorarios, retenciones, impuestos y cuánto te queda de verdad cada mes.</p>
-  <div class="ctas" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap"><a href="/#contacto" class="btn solid">Escríbenos</a><a href="#demo" class="link">Ver el video →</a></div></div>
+  <span class="eyebrow">02 · Para independientes</span><h1>CFO<i>para independientes.</i></h1><p class="que-mini" id="que">Un CFO cuida los números de una empresa. <i>Tu trabajo independiente también es una.</i></p><p class="lead">Tus finanzas de independiente en simple: ingresos, boletas de honorarios, retenciones, impuestos y cuánto te queda de verdad cada mes.</p>
+  <div class="ctas" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap"><a href="/#contacto" class="btn solid">Escríbenos</a><a href="#precios" class="link">Ver planes y precios →</a></div></div>
  <div class="foto" style="background-image:url(img/micfo.jpg)" role="img" aria-label="CFO para independientes"></div>
 </div></div></section>
-<section class="que" id="que"><div class="wrap"><span class="eyebrow">Qué es</span><p>Un CFO es quien cuida los números de una empresa. <i>Tu trabajo independiente también es una.</i></p><p style="margin-top:30px;font-size:14px;color:var(--gris)">No reemplaza a un contador cuando lo necesitas; te ayuda a llegar con todo en orden.</p></div></section>
-<section class="demo" id="demo"><div class="wrap"><span class="eyebrow">Míralo funcionar</span><h2>Mi CFO en<br><i>un minuto y medio.</i></h2><video controls playsinline preload="none" poster="video/mi-cfo-demo.jpg" width="1920" height="1080"><source src="video/mi-cfo-demo.mp4" type="video/mp4">Tu navegador no puede mostrar el video.</video><p class="nota">Con voz y subtítulos. Los datos que aparecen son de ejemplo.</p></div></section>
-<section class="feat"><div class="wrap"><span class="eyebrow">Qué incluye</span><h2>Lo que hace<br><i>por ti.</i></h2><div class="f3"><div class="fc a"><span class="n">i.</span><h3>Tu cartola, ordenada</h3><p>Subes la cartola de tu banco en PDF o Excel y Mi CFO ordena lo que entró y lo que gastaste.</p></div><div class="fc b"><span class="n">ii.</span><h3>Impuestos</h3><p>Te dice cuánto apartar de lo que ganas para la declaración de abril, sin sustos.</p></div><div class="fc c"><span class="n">iii.</span><h3>Lo que te queda</h3><p>Ingresos, gastos y tu número real, mes a mes. Lo bajas a Excel cuando quieras.</p></div></div></div></section>
-<section class="pas2"><div class="wrap"><span class="eyebrow">Cómo funciona</span><h2>Paso<br><i>a paso.</i></h2><div class="p4"><div><h3>Descargas tu cartola</h3><p>Desde la web de tu banco, en PDF o Excel.</p></div><div><h3>La subes</h3><p>La arrastras a Mi CFO y se lee en tu computador.</p></div><div><h3>Revisas</h3><p>Le dices qué pagos son de tu trabajo. La próxima vez ya lo recuerda.</p></div><div><h3>Ves tu mes</h3><p>Cuánto entró, cuánto apartar para impuestos y cuánto te queda libre.</p></div></div></div></section>
-<section class="divin" id="precios" style="padding:100px 0"><div class="wrap">
- <span class="eyebrow">Planes y precios</span><h2 style="font:400 clamp(40px,4.4vw,60px)/1.02 'Cormorant Garamond',serif;margin:16px 0 40px">Un solo pago,<br><i style="color:var(--arcilla)">sin mensualidad.</i></h2>
- <div class="planes" style="margin-top:0">
-  <div class="plan a"><b>Mi CFO</b><div class="p">$19.990</div><p>Pago único. Todos tus meses y años guardados en tu computador, respaldo, Excel para tu contador y tasas de impuestos al día por un año.</p></div>
-  <div class="plan b"><b>Precio fundador</b><div class="p">$14.990</div><p>Para las primeras 30 personas o hasta el 31 de marzo de 2027, a cambio de contarnos cómo les fue.</p><a href="#" class="btn solid agregar" data-agregar="CF">Agregar al carrito</a></div>
-  <div class="plan c"><b>Junto con Mi consulta</b><div class="p">+ $10.000</div><p>Si compras Mi consulta, sumas Mi CFO por este valor.</p><a href="#" class="btn solid agregar" data-agregar="MC,CF">Agregar los dos</a></div>
- </div><p class="nota2">Pago único, IVA incluido. Desde el segundo año, las actualizaciones son opcionales: $9.990 al año; si no renuevas, Mi CFO sigue funcionando. Cada compra es de uso personal.</p>
+<section class="demo" id="demo"><div class="wrap"><div><span class="eyebrow">Míralo funcionar</span><h2>Mi CFO en<br><i>un minuto y medio.</i></h2><p class="nota">Con voz y subtítulos. Los datos que aparecen son de ejemplo.</p></div><video controls playsinline preload="none" poster="video/mi-cfo-demo.jpg" width="1920" height="1080"><source src="video/mi-cfo-demo.mp4" type="video/mp4">Tu navegador no puede mostrar el video.</video></div></section>
+<section class="feat fL"><div class="wrap"><div class="izq rv"><span class="eyebrow">Qué incluye</span><h2>Lo que hace<br><i>por ti.</i></h2><p class="pista">Pasa el mouse sobre cada una para ver el detalle.</p></div><ul class="chk"><li class="rv" tabindex="0" style="--d:0ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>Tu cartola, ordenada</b><span>Subes la cartola de tu banco en PDF o Excel y Mi CFO ordena lo que entró y lo que gastaste.</span></div></li><li class="rv" tabindex="0" style="--d:70ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>Boletas y retenciones</b><span>Ves tus ingresos por boletas de honorarios y cuánto te retuvieron en cada una.</span></div></li><li class="rv" tabindex="0" style="--d:140ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>Impuestos</b><span>Te dice cuánto apartar de lo que ganas para la declaración de abril, sin sustos.</span></div></li><li class="rv" tabindex="0" style="--d:210ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>Lo que te queda</b><span>Ingresos, gastos y tu número real, mes a mes.</span></div></li><li class="rv" tabindex="0" style="--d:280ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>Recuerda por ti</b><span>Le dices qué pagos son de tu trabajo. La próxima vez ya lo recuerda.</span></div></li><li class="rv" tabindex="0" style="--d:350ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>Excel para tu contador</b><span>Bajas tus meses a Excel cuando quieras, con respaldo en tu computador.</span></div></li></ul></div></section>
+<section class="planesL" id="precios"><div class="wrap"><div class="cab rv"><span class="eyebrow">Planes y precios</span><h2>Un solo pago, <i>sin mensualidad.</i></h2></div><div class="pq3"><div class="pk nota rv"><h3 class="t"><span>Ten en cuenta</span></h3><p>Pago único, IVA incluido. Cada compra es de uso personal.</p><p>Precio fundador: $14.990 para las primeras 30 personas o hasta el 31 de marzo de 2027, a cambio de contarnos cómo les fue.</p><p>Desde el segundo año, las actualizaciones son opcionales: $9.990 al año. Si no renuevas, Mi CFO sigue funcionando.</p></div><div class="pk rv" style="--d:90ms"><h3 class="t"><span>Mi CFO</span></h3><small class="k">Incluye</small><ul><li>Lectura de tus cartolas en PDF o Excel</li><li>Todos tus meses y años en tu computador</li><li>Cuánto apartar para impuestos</li><li>Respaldo y Excel para tu contador</li><li>Tasas de impuestos al día por un año</li></ul><div class="pqp"><b>$19.990</b><small> pago único</small><em>o $14.990 con precio fundador</em></div><div class="pagar"><a href="#" class="btn solid agregar" data-agregar="CF">Agregar al carrito</a></div></div><div class="pk rv" style="--d:180ms"><h3 class="t"><span>Junto con Mi consulta</span></h3><small class="k">Incluye</small><ul><li>Mi consulta, el Escritorio completo</li><li>Mi CFO completo</li></ul><div class="pqp"><b>+ $10.000</b><small> sobre Mi consulta</small><em>los dos por $64.990, o $49.990 en lanzamiento</em></div><div class="pagar"><a href="#" class="btn solid agregar" data-agregar="MC,CF">Agregar los dos</a></div></div></div></div></section>
+<section class="ley"><div class="wrap rv">
+ <span class="eyebrow">Al día con la ley</span><h2>Pensado para tus impuestos<br><i>y tus datos.</i></h2>
+ <div class="l3">
+  <div><small>Ley 21.133 · Honorarios</small><b>Retención al día</b><p>Usa la tasa de retención de las boletas de honorarios de cada año: 15,25 % en 2026 y 16 % en 2027.</p></div>
+  <div><small>Declaración anual · SII</small><b>No reemplaza a tu contador</b><p>Te ayuda a llegar con todo en orden a la declaración de abril. Las decisiones tributarias las tomas con tu contador.</p></div>
+  <div><small>Ley 21.719 · Datos personales</small><b>Tus datos se quedan contigo</b><p>Tus cartolas y movimientos se leen y se guardan en tu computador. Somos Áncora no los ve.</p></div>
+ </div>
+ <p class="nota3">Resumen en lenguaje simple, no es asesoría legal ni tributaria. La nueva ley de datos personales, Ley 21.719, entra en vigencia el 15 de octubre de 2027.</p>
+ <p class="nota3">¿Quieres saber más sobre cómo Mi CFO cuida tus datos? Escríbenos a <a href="mailto:contacto@somosancora.cl?subject=CFO%20para%20independientes%20%C2%B7%20consultas" style="color:inherit;text-decoration:underline">contacto@somosancora.cl</a></p>
 </div></section>
-<section class="cta2"><div class="wrap"><span class="eyebrow">Hablemos por escrito</span><h2>¿Te interesa<br><i>CFO para independientes?</i></h2><p>Escríbenos por correo o por mensaje. Te respondemos por escrito, con calma y sin costo.</p>
+<section class="cta2"><div class="wrap rv"><span class="eyebrow">Hablemos por escrito</span><h2>¿Te interesa<br><i>CFO para independientes?</i></h2><p>Escríbenos por correo o por mensaje. Te respondemos por escrito, con calma y sin costo.</p>
  <div class="bs"><a href="/#contacto" class="btn claro">Escríbenos</a></div></div></section>
-<section class="otras"><div class="wrap"><span class="eyebrow">Otras herramientas</span><div class="o5"><a href="/mi-consulta"><div class="im" style="background-image:url(img/miconsulta.jpg)"></div><small>Para independientes</small><h3>Mi consulta</h3></a><a href="/divin"><div class="im" style="background-image:url(img/divin.jpg)"></div><small>Para centros</small><h3>DiVÍN</h3></a><a href="/guias"><div class="im" style="background-image:url(img/guias.jpg)"></div><small>Para estudiar</small><h3>Guías de estudio</h3></a></div></div></section>
+<section class="otras"><div class="wrap rv"><span class="eyebrow">Otras herramientas</span><div class="o5"><a href="/mi-consulta"><div class="im" style="background-image:url(img/miconsulta.jpg)"></div><small>Para independientes</small><h3>Mi consulta</h3></a><a href="/divin"><div class="im" style="background-image:url(img/divin-app.jpg)"></div><small>Para centros</small><h3>DiVÍN</h3></a><a href="/guias"><div class="im" style="background-image:url(img/guias-lector.jpg)"></div><small>Para estudiar</small><h3>Guías de estudio</h3></a></div></div></section>
 <footer><div class="wrap"><div class="cols">
  <div style="max-width:300px"><b>Somos Áncora</b>Herramientas para profesionales de la salud mental y para independientes.<a class="firma" href="/pamela-jara">Creado por Pamela S. Jara Cáceres, psicóloga →</a></div>
  <div><b>Herramientas</b><a href="/mi-consulta">Mi consulta</a><a href="/cfo">CFO para independientes</a><a href="/divin">DiVÍN</a><a href="/guias">Guías de estudio</a></div>

@@ -1,9 +1,80 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guías de estudio · Somos Áncora</title><meta name="description" content="Guías para estudiar textos de psicoanálisis, psicología y otros autores: cada texto parte por parte, con la página de cada idea y normas APA para citar.">
+<title>Guías de estudio · Somos Áncora</title><meta name="description" content="Guías para estudiar los textos de tu carrera o tu formación, con la página de cada idea y normas APA para citar.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Forum&family=Questrial&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261209f"><link rel="stylesheet" href="carrito.css?v=2"></head><body>
+<link rel="stylesheet" href="estilos.css?v=20261210b"><link rel="stylesheet" href="compacto.css"><style>
+.fL{padding:70px 0}.fL .wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:56px;align-items:start}
+.fL h2{margin:12px 0 0!important}
+.chk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:22px 40px}
+.chk li{display:flex;gap:14px;align-items:flex-start}
+.ck{flex:0 0 22px;width:22px;height:22px;margin-top:2px}.ck rect{fill:#D7DAD0;stroke:none}.ck path{fill:none;stroke:#6F7D6E;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .6s ease calc(var(--d,0ms) + 250ms)}
+.chk li.vis .ck path{stroke-dashoffset:0}
+.chk b{display:block;font:400 22px/1.15 'Forum',serif;color:var(--tinta,#2C2B27);margin-bottom:4px}.chk span{font-size:14.5px;color:var(--gris);line-height:1.5}
+.planesL{background:#F6F4EF;padding:70px 0;border-top:1px solid var(--linea)}
+.planesL .cab{text-align:center;margin-bottom:34px}.planesL h2{font:400 clamp(40px,4.4vw,60px)/1.02 'Forum',serif;margin:12px 0 0}.planesL h2 i{color:var(--arcilla)}
+.planesL .pq4{display:grid;grid-template-columns:.9fr 1fr 1fr 1fr;gap:16px}
+.pk{position:relative;border:1px solid #BEC5B6;padding:34px 24px 24px;display:flex;flex-direction:column;background:transparent;transition:transform .35s ease,box-shadow .35s ease,background .35s ease,border-color .35s}
+.pk:hover{transform:translateY(-6px);background:#fff;border-color:#6F7D6E;box-shadow:0 24px 50px -32px rgba(46,42,37,.45)}
+.pk .t{position:absolute;top:-14px;left:0;right:0;text-align:center;margin:0}.pk .t span{background:#F6F4EF;padding:0 14px;font:400 26px/1 'Forum',serif;color:var(--tinta,#2C2B27);transition:background .35s}
+.pk:hover .t span{background:linear-gradient(#F6F4EF 50%,#fff 50%)}
+.pk .k{font-size:12px;color:#8E6E58;margin:6px 0 10px;display:block}
+.pk ul{list-style:none;padding:0;margin:0 0 22px}.pk li{font-size:14px;color:var(--gris);padding:5px 0 5px 16px;position:relative}.pk li:before{content:'';position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:#C6A287}
+.pk .pqp{margin-top:auto;border-top:1px solid #D7DAD0;padding-top:16px;text-align:center}.pk .pqp b{font:400 38px/1 'Forum',serif;font-weight:400}.pk .pqp small{font-size:13px;color:var(--gris)}.pk .pqp em{display:block;font:normal 13px 'Questrial';color:var(--gris);margin-top:6px}
+.pk.nota{border-color:#D9C2B0;background:#EFE6DD}.pk.nota .t span{background:linear-gradient(#F6F4EF 50%,#EFE6DD 50%)}.pk.nota p{font-size:14px;color:#5b554c;margin:10px 0 0;line-height:1.5}.pk.nota:hover{transform:none;box-shadow:none;background:#EFE6DD;border-color:#D9C2B0}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease var(--d,0ms),transform .7s ease var(--d,0ms)}.rv.vis{opacity:1;transform:none}
+.pk.rv.vis:hover{transform:translateY(-6px)}.pk.nota.rv.vis:hover{transform:none}
+@media(max-width:900px){.fL .wrap,.chk,.planesL .pq4{grid-template-columns:1fr}.planesL .pq4{gap:30px}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.ck path{stroke-dashoffset:0;transition:none}.pk{transition:none}}
+
+/* Lo que hace por ti: franjas de color que se abren */
+.fL{padding:60px 0}.fL .wrap{align-items:center}
+.chk{grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
+.chk li{flex-direction:column;gap:0;border-radius:16px;padding:16px 18px;cursor:default;outline:none;transition:background .3s,transform .3s,box-shadow .3s}
+.chk li>div{width:100%}
+.chk li .ck{position:absolute;opacity:0}
+.chk li{position:relative}
+.chk b{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:20px;margin:0}
+.chk b:after{content:'+';font:300 22px/1 'Questrial';opacity:.6;transition:transform .3s}
+.chk span{display:block;max-height:0;overflow:hidden;opacity:0;transition:max-height .45s ease,opacity .3s ease,margin .3s;font-size:13.5px}
+.chk li:hover span,.chk li:focus span,.chk li:focus-within span{max-height:140px;opacity:1;margin-top:8px}
+.chk li:hover b:after,.chk li:focus b:after{transform:rotate(45deg)}
+.chk li:hover,.chk li:focus{transform:translateY(-3px);box-shadow:0 18px 36px -26px rgba(46,42,37,.5)}
+.chk li:nth-child(1){background:#BEC5B6}.chk li:nth-child(2){background:#D9C2B0}.chk li:nth-child(3){background:#6F7D6E}
+.chk li:nth-child(4){background:#C6A287}.chk li:nth-child(5){background:#8E6E58}.chk li:nth-child(6){background:#D7DAD0}
+.chk li:nth-child(3) b,.chk li:nth-child(5) b{color:#F6F4EF}.chk li:nth-child(3) span,.chk li:nth-child(5) span{color:#EFE9E1}
+.chk li:nth-child(1) span,.chk li:nth-child(2) span,.chk li:nth-child(4) span,.chk li:nth-child(6) span{color:#3d3a34}
+.fL .pista{font-size:13px;color:var(--gris);margin-top:14px}
+@media(hover:none){.chk span{max-height:none;opacity:1;margin-top:8px}.chk b:after{display:none}}
+.pagar{display:grid;gap:8px;margin-top:16px}.pagar .btn{text-align:center;justify-content:center;width:100%;box-sizing:border-box}
+</style>
+<script>document.addEventListener('DOMContentLoaded',()=>{const els=document.querySelectorAll('.rv,section .wrap>h2');if(!('IntersectionObserver'in window)){els.forEach(e=>e.classList.add('vis'));return}const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e))});</script><style id="lista">
+.fL{background:#ECE1D8;padding:56px 0}
+.fL .wrap{grid-template-columns:.8fr 1.2fr;align-items:center}
+.chk{grid-template-columns:1fr 1fr;gap:4px 36px}
+.chk li{background:none!important;box-shadow:none!important;transform:none!important;padding:10px 0;border-radius:0;flex-direction:row;gap:14px;align-items:flex-start;border-bottom:1px solid rgba(46,42,37,.12)}
+.chk li .ck{position:static;opacity:1;flex:0 0 26px;width:26px;height:26px;margin-top:0}
+.chk li .ck rect{fill:#6F7D6E}.chk li .ck path{stroke:#fff;stroke-width:2.4}
+.chk li:nth-child(even) .ck rect{fill:#B07A5E}
+.chk b{font:400 15px/1.7 'Questrial'!important;letter-spacing:.06em;text-transform:uppercase;color:#2E2A25!important}
+.chk b:after{content:'+';color:#8E6E58}
+.chk span{color:#4a463f!important;font-size:14px}
+</style><style id="planesfondo">
+.planesL{background:#D7DAD0;border-top:0}
+.pk{background:#F7F3EE;border-color:#A3AE9A}
+.pk .t span{background:linear-gradient(#D7DAD0 50%,#F7F3EE 50%)}
+.pk:hover .t span{background:linear-gradient(#D7DAD0 50%,#fff 50%)}
+.pk.nota{background:#ECE1D8;border-color:#C6A287}.pk.nota .t span{background:linear-gradient(#D7DAD0 50%,#ECE1D8 50%)}.pk.nota:hover{background:#ECE1D8;border-color:#C6A287}
+</style><style id="movil">
+@media(hover:none){.fL .pista{display:none}}
+@media(max-width:900px){.fL .wrap,.demo .wrap,.chk,.planesL .pq4{grid-template-columns:1fr!important}.fL .wrap{gap:24px}.chk{gap:0}.planesL .pq4{gap:30px}.planesL h2{font-size:40px}.chk b{font-size:14px!important}}
+</style><style id="planes3">
+.planesL .pq3{display:grid;grid-template-columns:.9fr 1fr 1fr;gap:16px}
+.pk .pronto{display:block;text-align:center;font-size:13px;color:#8E6E58;margin-top:16px}
+.pk .pagar .agregar{margin:0}
+.pk ul.guias-elige{margin:0 0 22px}.pk .guias-elige li{padding:10px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--linea)}.pk .guias-elige li:before{display:none}
+@media(max-width:900px){.planesL .pq3{grid-template-columns:1fr!important;gap:30px}}
+</style><link rel="stylesheet" href="carrito.css?v=2"></head><body>
 <div class="aviso">Herramientas para profesionales de la salud mental y para independientes. <a href="/#caminos">¿Atiendes por tu cuenta o tienes un centro?</a></div>
 <header id="top"><div class="wrap"><nav>
  <div class="izq"><a href="/">Inicio</a><a href="/#herramientas">Herramientas</a><a href="/#caminos">Independientes y centros</a></div>
@@ -12,24 +83,26 @@
 </nav></div></header>
 <section class="sh"><div class="wrap"><div class="grid">
  <div><span class="miga"><a href="/">Inicio</a> · <a href="/#herramientas">Herramientas</a> · Guías de estudio</span>
-  <span class="eyebrow">05 · Para estudiar</span><h1>Guías<i>de estudio.</i></h1><p class="lead">Guías para estudiar los textos que lees en tu carrera o tu formación, de Freud y de muchos otros autores. Cada texto parte por parte, con la página de cada idea y normas APA para citar.</p>
-  <div class="ctas" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap"><a href="/#contacto" class="btn solid">Escríbenos</a><a href="#demo" class="link">Ver el video →</a></div></div>
- <div class="foto" style="background-image:url(img/guias.jpg)" role="img" aria-label="Guías de estudio"></div>
+  <span class="eyebrow">05 · Para estudiar</span><h1>Guías<i>de estudio.</i></h1><p class="que-mini" id="que">Estudiar con el libro al lado, <i>y saber dónde está cada idea.</i></p><p class="lead">Guías para estudiar los textos que lees en tu carrera o tu formación, de Freud y de muchos otros autores. Cada texto parte por parte, con la página de cada idea y normas APA para citar.</p>
+  <div class="ctas" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap"><a href="/#contacto" class="btn solid">Escríbenos</a><a href="#precios" class="link">Ver planes y precios →</a></div></div>
+ <div class="foto" style="background-image:url(img/guias-lector.jpg)" role="img" aria-label="Guías de estudio"></div>
 </div></div></section>
-<section class="que" id="que"><div class="wrap"><span class="eyebrow">Qué es</span><p>Estudiar con el libro al lado, <i>y saber dónde está cada idea</i>.</p></div></section>
-<section class="demo" id="demo"><div class="wrap"><span class="eyebrow">Míralo funcionar</span><h2>Las guías en<br><i>menos de tres minutos.</i></h2><video controls playsinline preload="none" poster="video/guias-demo.jpg" width="1920" height="1080"><source src="video/guias-demo.mp4" type="video/mp4">Tu navegador no puede mostrar el video.</video><p class="nota">Con voz y subtítulos. El video usa una guía de Freud como ejemplo; los datos de la compradora son de ejemplo.</p></div></section>
-<section class="feat"><div class="wrap"><span class="eyebrow">Qué incluye</span><h2>Lo que hace<br><i>por ti.</i></h2><div class="f3"><div class="fc a"><span class="n">i.</span><h3>Ideas clave</h3><p>Cada texto parte por parte, con lo más importante y la página de cada idea.</p></div><div class="fc b"><span class="n">ii.</span><h3>Normas APA</h3><p>Todo citado con normas APA, séptima edición, y las referencias completas al final, para citar en tus trabajos.</p></div><div class="fc c"><span class="n">iii.</span><h3>Para anotar</h3><p>Las lees en tu computador o las imprimes con una columna para tus notas a mano.</p></div></div></div></section>
-<section class="divin" style="padding:100px 0"><div class="wrap">
- <span class="eyebrow">Precios</span><h2 style="font:400 clamp(40px,4.4vw,60px)/1.02 'Cormorant Garamond',serif;margin:16px 0 40px">Una guía o<br><i style="color:var(--arcilla)">la colección completa.</i></h2>
- <div class="planes" style="margin-top:0">
-  <div class="plan a"><b>Una guía</b><div class="p">$9.990</div><p>La guía que elijas, para leer en tu computador e imprimir con tu nombre.</p><ul class="guias-elige"><li>Introducción del narcisismo<a href="#" class="btn agregar" data-agregar="G1:freud-narcisismo">Agregar</a></li><li>Pulsiones y destinos de pulsión<a href="#" class="btn agregar" data-agregar="G1:freud-pulsiones">Agregar</a></li><li>La represión<a href="#" class="btn agregar" data-agregar="G1:freud-represion">Agregar</a></li></ul></div>
-  <div class="plan b"><b>Pack de 3 guías</b><div class="p">$24.990</div><p>La colección Freud 1914–1915 completa: narcisismo, pulsiones y represión.</p><a href="#" class="btn solid agregar" data-agregar="G3">Agregar el pack</a></div>
-  <div class="plan c"><b>Colecciones nuevas</b><div class="p">Pronto</div><p>Otros autores, épocas y temas, del psicoanálisis y de otros campos.</p></div>
- </div><p class="nota2">Pago único, IVA incluido. Cada compra es de uso personal.</p>
+<section class="demo" id="demo"><div class="wrap"><div><span class="eyebrow">Míralo funcionar</span><h2>Las guías en<br><i>menos de tres minutos.</i></h2><p class="nota">Con voz y subtítulos. El video usa una guía de Freud como ejemplo; los datos de quien compra son de ejemplo.</p></div><video controls playsinline preload="none" poster="video/guias-demo.jpg" width="1920" height="1080"><source src="video/guias-demo.mp4" type="video/mp4">Tu navegador no puede mostrar el video.</video></div></section>
+<section class="feat fL"><div class="wrap"><div class="izq rv"><span class="eyebrow">Qué incluye</span><h2>Lo que hace<br><i>por ti.</i></h2><p class="pista">Pasa el mouse sobre cada una para ver el detalle.</p></div><ul class="chk"><li class="rv" tabindex="0" style="--d:0ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>Ideas clave</b><span>Cada texto parte por parte, con lo más importante de cada sección.</span></div></li><li class="rv" tabindex="0" style="--d:70ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>La página de cada idea</b><span>Sabes en qué página del libro está cada idea, para volver al texto cuando lo necesites.</span></div></li><li class="rv" tabindex="0" style="--d:140ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>Normas APA</b><span>Todo citado con normas APA, séptima edición, y las referencias completas al final.</span></div></li><li class="rv" tabindex="0" style="--d:210ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>Para anotar</b><span>Las imprimes con una columna para tus notas a mano.</span></div></li><li class="rv" tabindex="0" style="--d:280ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>Con tu nombre</b><span>Cada guía se lee e imprime con el nombre de quien la compró.</span></div></li><li class="rv" tabindex="0" style="--d:350ms"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M5.5 10.4l3 3 6-6.6"/></svg><div><b>Colecciones</b><span>Ordenadas por autor, época o tema. La primera: Freud 1914–1915.</span></div></li></ul></div></section>
+<section class="planesL" id="precios"><div class="wrap"><div class="cab rv"><span class="eyebrow">Planes y precios</span><h2>Una guía o <i>la colección completa.</i></h2></div><div class="pq3"><div class="pk nota rv"><h3 class="t"><span>Ten en cuenta</span></h3><p>Pago único, IVA incluido. Cada compra es de uso personal.</p><p>Las lees en tu computador o las imprimes con tu nombre y una columna para tus notas.</p><p>Pronto, colecciones nuevas: otros autores, épocas y temas, del psicoanálisis y de otros campos.</p></div><div class="pk rv" style="--d:90ms"><h3 class="t"><span>Una guía</span></h3><small class="k">Elige la tuya</small><ul class="guias-elige"><li>Introducción del narcisismo<a href="#" class="btn agregar" data-agregar="G1:freud-narcisismo">Agregar</a></li><li>Pulsiones y destinos de pulsión<a href="#" class="btn agregar" data-agregar="G1:freud-pulsiones">Agregar</a></li><li>La represión<a href="#" class="btn agregar" data-agregar="G1:freud-represion">Agregar</a></li></ul><div class="pqp"><b>$9.990</b><small> cada una</small></div></div><div class="pk rv" style="--d:180ms"><h3 class="t"><span>Pack de 3 guías</span></h3><small class="k">Colección Freud 1914–1915</small><ul><li>Introducción del narcisismo</li><li>Pulsiones y destinos de pulsión</li><li>La represión</li></ul><div class="pqp"><b>$24.990</b><small> las tres</small></div><div class="pagar"><a href="#" class="btn solid agregar" data-agregar="G3">Agregar el pack</a></div></div></div></div></section>
+<section class="ley"><div class="wrap rv">
+ <span class="eyebrow">Al día con la ley</span><h2>Pensado para la ley<br><i>de derechos de autor.</i></h2>
+ <div class="l3">
+  <div><small>Ley 17.336 · Propiedad intelectual</small><b>Guías propias</b><p>Cada guía es un texto propio de estudio: resume y ordena la obra, y te lleva a la página del libro. No reemplaza leerla.</p></div>
+  <div><small>Ley 17.336 · Derecho de cita</small><b>Citas breves y con fuente</b><p>Las citas son breves y llevan autor, obra y página, en normas APA.</p></div>
+  <div><small>Ley 21.719 · Datos personales</small><b>Solo tu nombre y tu correo</b><p>Para activar tu clave basta tu nombre y tu correo. Tus guías quedan en tu computador.</p></div>
+ </div>
+ <p class="nota3">Resumen en lenguaje simple, no es asesoría legal. La nueva ley de datos personales, Ley 21.719, entra en vigencia el 15 de octubre de 2027.</p>
+ <p class="nota3">¿Tienes dudas sobre las guías o sobre cómo citarlas? Escríbenos a <a href="mailto:contacto@somosancora.cl?subject=Gu%C3%ADas%20de%20estudio%20%C2%B7%20consultas" style="color:inherit;text-decoration:underline">contacto@somosancora.cl</a></p>
 </div></section>
-<section class="cta2"><div class="wrap"><span class="eyebrow">Hablemos por escrito</span><h2>¿Quieres<br><i>tus guías?</i></h2><p>No es solo Freud: las guías se ordenan en colecciones por autor, época o tema, del psicoanálisis y de otros campos. La primera colección, Freud 1914–1915: narcisismo, pulsión y represión, ya está disponible. Escríbenos y te enviamos tu clave por correo; la activas tú en tu computador.</p>
+<section class="cta2"><div class="wrap rv"><span class="eyebrow">Hablemos por escrito</span><h2>¿Te interesa<br><i>Guías de estudio?</i></h2><p>Escríbenos por correo o por mensaje. Te respondemos por escrito, con calma y sin costo.</p>
  <div class="bs"><a href="/#contacto" class="btn claro">Escríbenos</a></div></div></section>
-<section class="otras"><div class="wrap"><span class="eyebrow">Otras herramientas</span><div class="o5"><a href="/mi-consulta"><div class="im" style="background-image:url(img/miconsulta.jpg)"></div><small>Para independientes</small><h3>Mi consulta</h3></a><a href="/cfo"><div class="im" style="background-image:url(img/micfo.jpg)"></div><small>Para independientes</small><h3>CFO para independientes</h3></a><a href="/divin"><div class="im" style="background-image:url(img/divin.jpg)"></div><small>Para centros</small><h3>DiVÍN</h3></a></div></div></section>
+<section class="otras"><div class="wrap rv"><span class="eyebrow">Otras herramientas</span><div class="o5"><a href="/mi-consulta"><div class="im" style="background-image:url(img/miconsulta.jpg)"></div><small>Para independientes</small><h3>Mi consulta</h3></a><a href="/cfo"><div class="im" style="background-image:url(img/micfo.jpg)"></div><small>Para independientes</small><h3>CFO para independientes</h3></a><a href="/divin"><div class="im" style="background-image:url(img/divin-app.jpg)"></div><small>Para centros</small><h3>DiVÍN</h3></a></div></div></section>
 <footer><div class="wrap"><div class="cols">
  <div style="max-width:300px"><b>Somos Áncora</b>Herramientas para profesionales de la salud mental y para independientes.<a class="firma" href="/pamela-jara">Creado por Pamela S. Jara Cáceres, psicóloga →</a></div>
  <div><b>Herramientas</b><a href="/mi-consulta">Mi consulta</a><a href="/cfo">CFO para independientes</a><a href="/divin">DiVÍN</a><a href="/guias">Guías de estudio</a></div>
