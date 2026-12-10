@@ -74,6 +74,21 @@
 .pk .pagar .agregar{margin:0}
 .pk ul.guias-elige{margin:0 0 22px}.pk .guias-elige li{padding:10px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--linea)}.pk .guias-elige li:before{display:none}
 @media(max-width:900px){.planesL .pq3{grid-template-columns:1fr!important;gap:30px}}
+
+.ley{background:#E3E8DD;color:var(--tinta);position:relative;overflow:hidden}
+.ley:before{content:"§";position:absolute;right:4%;top:-60px;font:400 380px/1 'Forum',serif;color:rgba(94,107,88,.08);animation:flota 12s ease-in-out infinite alternate;pointer-events:none}
+@keyframes flota{to{transform:translateY(40px)}}
+.ley .eyebrow{color:var(--musgo)}.ley h2,.ley h2 i{color:var(--tinta)}
+.l3{gap:18px;border-top:0;position:relative}
+.l3 div,.l3 div+div{background:#F6F4EF;border:0;border-radius:12px;padding:34px 30px 30px;transition:transform .35s ease,box-shadow .35s ease,background .35s}
+.l3 div:nth-child(2){background:#EFE6DD}.l3 div:nth-child(3){background:#DCE3E3}
+.l3 div:hover{transform:translateY(-8px);box-shadow:0 26px 50px -30px rgba(46,42,37,.4)}
+.l3 .ln{display:block;font:400 46px/1 'Forum',serif;color:#C6A287;margin-bottom:14px}
+.l3 b{color:var(--tinta)}.l3 small{color:var(--musgo)}.l3 p{color:#5b554c}
+.ley .nota3{color:#5F6A5C}
+.otras .eyebrow{display:block;font:400 clamp(36px,3.6vw,52px)/1.05 'Forum',serif;color:var(--tinta)}
+@media(max-width:900px){.l3 div+div{border-top:0}}
+@media(prefers-reduced-motion:reduce){.ley:before{animation:none}}
 </style><link rel="stylesheet" href="carrito.css?v=2"></head><body>
 <div class="aviso">Herramientas para profesionales de la salud mental y para independientes. <a href="/#caminos">¿Atiendes por tu cuenta o tienes un centro?</a></div>
 <header id="top"><div class="wrap"><nav>
@@ -83,7 +98,7 @@
 </nav></div></header>
 <section class="sh"><div class="wrap"><div class="grid">
  <div><span class="miga"><a href="/">Inicio</a> · <a href="/#herramientas">Herramientas</a> · CFO para independientes</span>
-  <span class="eyebrow">02 · Para independientes</span><h1>CFO<i>para independientes.</i></h1><p class="que-mini" id="que">Un CFO cuida los números de una empresa. <i>Tu trabajo independiente también es una.</i></p><p class="lead">Tus finanzas de independiente en simple: ingresos, boletas de honorarios, retenciones, impuestos y cuánto te queda de verdad cada mes.</p>
+  <span class="eyebrow">02 · Para independientes</span><h1>CFO<i>para independientes.</i></h1><p class="lead" id="que">Tus finanzas de independiente en simple: ingresos, boletas de honorarios, retenciones, impuestos y cuánto te queda de verdad cada mes.</p>
   <div class="ctas" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap"><a href="/#contacto" class="btn solid">Escríbenos</a><a href="#precios" class="link">Ver planes y precios →</a></div></div>
  <div class="foto" style="background-image:url(img/micfo.jpg)" role="img" aria-label="CFO para independientes"></div>
 </div></div></section>
@@ -93,9 +108,9 @@
 <section class="ley"><div class="wrap rv">
  <span class="eyebrow">Al día con la ley</span><h2>Pensado para tus impuestos<br><i>y tus datos.</i></h2>
  <div class="l3">
-  <div><small>Ley 21.133 · Honorarios</small><b>Retención al día</b><p>Usa la tasa de retención de las boletas de honorarios de cada año: 15,25 % en 2026 y 16 % en 2027.</p></div>
-  <div><small>Declaración anual · SII</small><b>No reemplaza a tu contador</b><p>Te ayuda a llegar con todo en orden a la declaración de abril. Las decisiones tributarias las tomas con tu contador.</p></div>
-  <div><small>Ley 21.719 · Datos personales</small><b>Tus datos se quedan contigo</b><p>Tus cartolas y movimientos se leen y se guardan en tu computador. Somos Áncora no los ve.</p></div>
+  <div class="rv" style="--d:0ms"><span class="ln">01</span><small>Ley 21.133 · Honorarios</small><b>Retención al día</b><p>Usa la tasa de retención de las boletas de honorarios de cada año: 15,25&nbsp;% en 2026 y 16&nbsp;% en 2027.</p></div>
+  <div class="rv" style="--d:120ms"><span class="ln">02</span><small>Declaración anual · SII</small><b>No reemplaza a tu contador</b><p>Te ayuda a llegar con todo en orden a la declaración de abril. Las decisiones tributarias las tomas con tu contador.</p></div>
+  <div class="rv" style="--d:240ms"><span class="ln">03</span><small>Ley 21.719 · Datos personales</small><b>Tus datos se quedan contigo</b><p>Tus cartolas y movimientos se leen y se guardan en tu computador. Somos Áncora no los ve.</p></div>
  </div>
  <p class="nota3">Resumen en lenguaje simple, no es asesoría legal ni tributaria. La nueva ley de datos personales, Ley 21.719, entra en vigencia el 15 de octubre de 2027.</p>
  <p class="nota3">¿Quieres saber más sobre cómo Mi CFO cuida tus datos? Escríbenos a <a href="mailto:contacto@somosancora.cl?subject=CFO%20para%20independientes%20%C2%B7%20consultas" style="color:inherit;text-decoration:underline">contacto@somosancora.cl</a></p>
