@@ -201,6 +201,7 @@ function vAjustes() {
       <label class="f"><span>Cerrar con llave si no la uso por</span><select onchange="setPro('bloqueo',+this.value);iniciarBloqueo()">${[[5, '5 minutos'], [15, '15 minutos'], [30, '30 minutos'], [60, '1 hora'], [0, 'Nunca (no recomendado)']].map(([v, l]) => `<option value="${v}" ${S.pro.bloqueo === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <div class="row" style="flex-wrap:wrap"><button class="btn sm ghost" onclick="cambiarClave()">Cambiar contraseña</button><button class="btn sm ghost" onclick="cerrarConLlave()">Cerrar con llave ahora</button></div></div>
     <div class="card"><h2>Tu plan</h2><dl class="kv" style="margin-bottom:12px"><dt>Licencia</dt><dd>${esc(m.edicion || 'Escritorio')} · <span style="font-family:ui-monospace,monospace">${esc(m.licencia || '')}</span></dd><dt>Actualizaciones</dt><dd>${hasta ? 'Incluidas hasta el ' + hasta : '—'}</dd><dt>Agenda en línea</dt><dd>Próximamente: reservas de pacientes y recordatorios automáticos</dd><dt>Versión</dt><dd>${VERSION}</dd></dl>
+      <p class="small muted" style="margin-bottom:12px">Tu clave sirve en un computador a la vez. Si cambias de computador, haz un respaldo y libera este; también puedes moverla desde el nuevo, hasta 3 veces en 12 meses.</p><div class="row" style="flex-wrap:wrap;margin-bottom:12px"><button class="btn sm ghost" onclick="liberarLic()">Liberar este computador</button></div>
       ${bloqueInstalar()}</div>
     <div class="card"><h2>Datos de ejemplo</h2>${S.ejemplo ? `<p class="small muted" style="margin-bottom:12px">Tienes pacientes de ejemplo cargados. Bórralos antes de agregar a tus pacientes reales.</p><button class="btn sm" onclick="borrarEjemplo()">Borrar pacientes de ejemplo</button>` : `<p class="small muted" style="margin-bottom:12px">Carga pacientes ficticios para conocer Mi consulta. Puedes borrarlos después con un clic.</p><button class="btn sm ghost" onclick="cargarEjemplo();render();toast('Pacientes de ejemplo cargados.')">Cargar datos de ejemplo</button>`}
       <h2 style="margin-top:22px">Empezar de cero</h2><p class="small muted" style="margin-bottom:12px">Borra todo de este computador. Haz un respaldo antes.</p><button class="btn sm bad" onclick="borrarTodoConfirmar()">Borrar todo</button></div>
@@ -370,6 +371,7 @@ const AVISO_PRUEBA = () => Boveda.enMemoria() ? `<div class="aviso-f prueba" rol
 function render() {
   const app = $('#app');
   if (!Boveda.abierta() || !S) { app.innerHTML = AVISO_PRUEBA() + (Boveda.meta() ? vBloqueo() : vEntrada()); const p = $('#bpass'); if (p) p.focus(); return; }
+  if (LIC.inactiva) { app.innerHTML = AVISO_PRUEBA() + vLicInactiva(); return; }
   if (!S.wizard.listo) { app.innerHTML = AVISO_PRUEBA() + vBienvenida(); return; }
   const h = (location.hash || '#/hoy').slice(2).split('/');
   const v = { hoy: vHoy, agenda: vAgenda, pacientes: vPacientes, paciente: () => vFicha(h[1], h[2]), cobros: () => vCobros(h[1]), ajustes: vAjustes, como: vComo, ayuda: () => vAyuda(h[1]) }[h[0]] || vHoy;

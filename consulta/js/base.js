@@ -1,5 +1,5 @@
 /* Mi consulta · Escritorio v1 · Somos Áncora. Base: utilidades, estado, guardado, entrada. */
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const DN = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const DNL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const MN = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -170,17 +170,20 @@ function vActivar() {
     <label class="f"><span>¿Dónde guardarás tu respaldo mensual?</span><select id="aresp"><option value="pendrive" ${ACT.resp === 'pendrive' ? 'selected' : ''}>En un pendrive o disco externo</option><option value="nube" ${ACT.resp === 'nube' ? 'selected' : ''}>En mi nube personal (iCloud, Google Drive, OneDrive)</option></select></label>
     <label class="check"><input type="checkbox" id="aacep" ${ACT.acepta ? 'checked' : ''}> Acepto la licencia de uso. Mis fichas quedan solo en este computador y yo soy la responsable de guardarlas y respaldarlas.</label>
     ${ACT.error ? `<div class="aviso-f bad" role="alert">${esc(ACT.error)}</div>` : ''}
-    <div class="row" style="margin-top:18px"><button class="btn ghost" onclick="ENTRADA='inicio';ACT.error='';render()">Atrás</button><button class="btn solid" id="abtn" onclick="activar()">Activar y continuar</button></div></div></div>`;
+    ${ACT.ocupada ? `<div class="aviso-f">Si desde ahora la usarás en este computador, puedes moverla aquí. El otro computador deja de abrir Mi consulta hasta que la actives allá de nuevo; antes, haz un respaldo allá. Puedes moverla hasta 3 veces en 12 meses.<div style="margin-top:10px"><button class="btn sm" onclick="activar(true)">Moverla a este computador</button></div></div>` : ''}
+    <div class="row" style="margin-top:18px"><button class="btn ghost" onclick="ENTRADA='inicio';ACT.error='';ACT.ocupada=false;render()">Atrás</button><button class="btn solid" id="abtn" onclick="activar()">Activar y continuar</button></div></div></div>`;
 }
-async function activar() {
-  ACT = { clave: $('#aclave').value.trim(), p1: $('#ap1').value, p2: $('#ap2').value, resp: $('#aresp').value, acepta: $('#aacep').checked, error: '' };
-  const lic = await Licencia.validar(ACT.clave);
-  if (!lic.ok) ACT.error = lic.motivo;
+async function activar(mover) {
+  ACT = { clave: $('#aclave').value.trim(), p1: $('#ap1').value, p2: $('#ap2').value, resp: $('#aresp').value, acepta: $('#aacep').checked, error: '', ocupada: false };
+  if (!ACT.clave) ACT.error = 'Pega la clave que te llegó por correo.';
   else if (ACT.p1.length < 8) ACT.error = 'La contraseña debe tener al menos 8 caracteres.';
   else if (ACT.p1 !== ACT.p2) ACT.error = 'Las dos contraseñas no coinciden.';
   else if (!ACT.acepta) ACT.error = 'Para seguir, marca que aceptas la licencia de uso.';
   if (ACT.error) { render(); return; }
-  $('#abtn').disabled = true; $('#abtn').textContent = 'Cifrando…';
+  $('#abtn').disabled = true; $('#abtn').textContent = 'Revisando la clave…';
+  let lic; try { lic = await Licencia.activar(ACT.clave, mover ? { mover: true } : undefined); } catch (e) { lic = { ok: false, motivo: 'No se pudo revisar la clave. Revisa tu conexión a internet e intenta de nuevo.' }; }
+  if (!lic.ok) { ACT.error = lic.motivo; ACT.ocupada = Boolean(lic.ocupada); render(); return; }
+  $('#abtn').textContent = 'Cifrando…';
   await Boveda.crear(ACT.p1, { licencia: lic.clave, edicion: lic.edicion, activada: hoy() });
   S = estadoNuevo(); S.respaldo.donde = ACT.resp; guardar();
   ACT = { clave: '', p1: '', p2: '', resp: 'pendrive', acepta: false, error: '' };
@@ -193,13 +196,15 @@ function vRestaurarInicio() {
     <label class="f"><span>Clave de licencia</span><input type="text" id="rclave" placeholder="MC-XXXX-XXXX-XXXX" value="${esc(RI.clave)}" style="font-family:ui-monospace,monospace;text-transform:uppercase"></label>
     <label class="f"><span>Contraseña del respaldo</span><input type="password" id="rpass" autocomplete="current-password"></label>
     ${RI.error ? `<div class="aviso-f bad" role="alert">${esc(RI.error)}</div>` : ''}
+    ${RI.ocupada ? `<div class="aviso-f">Si dejas de usar el otro computador, puedes mover la clave a este. El otro deja de abrir Mi consulta hasta que la actives allá de nuevo. Puedes moverla hasta 3 veces en 12 meses.<div style="margin-top:10px"><button class="btn sm" onclick="restaurarInicio(true)">Moverla a este computador</button></div></div>` : ''}
     <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn ghost" onclick="ENTRADA='inicio';RI.error='';render()">Atrás</button><button class="btn solid" id="rbtn" onclick="restaurarInicio()">Elegir archivo y restaurar</button></div></div></div>`;
 }
-async function restaurarInicio() {
-  RI.clave = $('#rclave').value.trim(); const pass = $('#rpass').value;
-  const lic = await Licencia.validar(RI.clave);
-  if (!lic.ok) { RI.error = lic.motivo; render(); return; }
+async function restaurarInicio(mover) {
+  if (!mover || !RI.pass) { RI.clave = $('#rclave').value.trim(); RI.pass = $('#rpass').value; }
+  const pass = RI.pass; RI.ocupada = false;
   if (!pass) { RI.error = 'Escribe la contraseña del respaldo.'; render(); return; }
+  let lic; try { lic = await Licencia.activar(RI.clave, mover ? { mover: true } : undefined); } catch (e) { lic = { ok: false, motivo: 'No se pudo revisar la clave. Revisa tu conexión a internet e intenta de nuevo.' }; }
+  if (!lic.ok) { RI.error = lic.motivo; RI.ocupada = Boolean(lic.ocupada); render(); return; }
   const f = await elegirArchivo('.micons,application/json'); if (!f) return;
   $('#rbtn').disabled = true; $('#rbtn').textContent = 'Descifrando…';
   try {
@@ -221,7 +226,7 @@ function vBloqueo() {
 async function desbloquear() {
   const p = $('#bpass').value; if (!p) return;
   $('#bbtn').disabled = true; $('#bbtn').textContent = 'Abriendo…';
-  try { await Boveda.abrir(p); S = await Boveda.leerEstado() || estadoNuevo(); migrar(); BLQ.error = ''; iniciarBloqueo(); render(); }
+  try { await Boveda.abrir(p); S = await Boveda.leerEstado() || estadoNuevo(); migrar(); BLQ.error = ''; iniciarBloqueo(); await verLic(); render(); revisarLic(); }
   catch (e) { BLQ.error = 'Contraseña incorrecta.'; Boveda.cerrar(); render(); setTimeout(() => $('#bpass') && $('#bpass').focus(), 30); }
 }
 function olvide() {
@@ -251,4 +256,35 @@ function migrar() {
   S.pro = { ...base.pro, ...S.pro }; S.guia = { ...base.guia, ...S.guia }; S.respaldo = { ...base.respaldo, ...S.respaldo };
   S.wizard = { ...base.wizard, ...S.wizard }; S.consent = S.consent || base.consent;
   S.pacientes.forEach(p => { p.notas = p.notas || []; p.adjuntos = p.adjuntos || []; p.consent = p.consent || { estado: 'pendiente' }; });
+}
+
+// Candado de licencia: una clave en un computador a la vez (ver js/licencia.js).
+let LIC = { inactiva: false, motivo: '', liberado: false };
+async function verLic() {
+  try { const e = await Licencia.estado(); LIC.inactiva = !(e && e.activa); LIC.motivo = (e && e.motivo) || ''; }
+  catch (e) { LIC.inactiva = false; }
+}
+async function revisarLic() {
+  try { const r = await Licencia.revisar(); if (r && r.activa === false && Boveda.abierta()) { LIC.inactiva = true; LIC.motivo = r.motivo || ''; cerrar(); render(); } }
+  catch (e) { /* sin internet: se revisa la próxima vez */ }
+}
+function vLicInactiva() {
+  return `${topAncora('Tu licencia')}<div class="anc-wrap" style="max-width:720px;padding-top:40px"><div class="card" style="padding:28px">
+    <h2>${LIC.liberado ? 'Este computador quedó liberado' : 'Activa tu clave en este computador'}</h2>
+    <p class="small muted" style="margin:8px 0 16px">${LIC.motivo && !LIC.liberado ? esc(LIC.motivo) + ' ' : ''}Tus fichas siguen aquí, cifradas. Para seguir usando Mi consulta en este computador, activa tu clave aquí. Si la usas en otro computador, ese deja de abrir Mi consulta hasta que la actives allá de nuevo; antes, haz un respaldo allá.</p>
+    <div class="row" style="flex-wrap:wrap"><button class="btn solid" onclick="reactivarLic()">Activar la clave aquí</button><button class="btn ghost" onclick="hacerRespaldo()">Hacer un respaldo</button><button class="btn ghost" onclick="cerrarConLlave()">Cerrar con llave</button></div></div></div>`;
+}
+async function reactivarLic() {
+  let clave = (Boveda.meta() && Boveda.meta().licencia) || '';
+  try { const e = await Licencia.estado(); if (e && e.clave) clave = e.clave; } catch (e) { /* sigue */ }
+  if (!clave) { toast('No encontramos tu clave. Escríbenos a contacto@somosancora.cl.'); return; }
+  let r; try { r = await Licencia.activar(clave, { mover: true }); } catch (e) { r = { ok: false, motivo: 'No se pudo revisar la clave. Revisa tu conexión a internet.' }; }
+  if (!r || !r.ok) { toast((r && r.motivo) || 'No se pudo activar la clave.'); return; }
+  LIC = { inactiva: false, motivo: '', liberado: false }; render(); toast('Listo. Tu clave quedó activa en este computador.');
+}
+async function liberarLic() {
+  if (!confirm('Al liberar este computador, Mi consulta deja de abrirse aquí hasta que vuelvas a activar la clave. Haz un respaldo antes. ¿Liberar?')) return;
+  let r; try { r = await Licencia.liberar(); } catch (e) { r = { ok: false, motivo: 'No se pudo liberar. Revisa tu conexión a internet.' }; }
+  if (!r || !r.ok) { toast((r && r.motivo) || 'No se pudo liberar.'); return; }
+  LIC = { inactiva: true, motivo: '', liberado: true }; render(); toast(r.motivo || 'Computador liberado.');
 }

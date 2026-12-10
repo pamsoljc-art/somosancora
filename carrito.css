@@ -29,3 +29,10 @@
 .guias-elige{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
 .guias-elige li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;border-top:1px solid var(--linea);padding-top:8px}
 .guias-elige .agregar{margin:0;width:auto;padding:8px 14px;font-size:13px;white-space:nowrap}
+
+.carro-acepta{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--tinta,#2C2B27);margin:4px 0 8px;cursor:pointer}
+.carro-acepta input{margin-top:2px;width:16px;height:16px;flex:none;accent-color:#6F7D6E}
+.carro-acepta a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.carro-acepta.falta span{color:#8E6E58}.carro-acepta.falta input{outline:2px solid #C6A287;outline-offset:2px}
+.carro-pie p.carro-retracto{font-size:12px;color:#5b554c;margin:0 0 14px}
+.carro-pagar.sin-aceptar{opacity:.45}

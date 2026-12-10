@@ -2,6 +2,8 @@
    La página solo guarda qué productos elegiste; el precio final lo calcula el servicio de claves. */
 (()=>{
 const API='https://ancora-licencias.pamsoljc.workers.dev';
+// Compra de prueba con las ventas cerradas: ?prueba=<llave> (solo la conoce Pamela).
+const T=(()=>{try{const q=new URLSearchParams(location.search).get('prueba');if(q)sessionStorage.setItem('sa_prueba',q);return sessionStorage.getItem('sa_prueba')||''}catch(e){return''}})();
 const K='sa_carrito',fmt=n=>'$'+Math.round(n).toLocaleString('es-CL').replace(/,/g,'.');
 const GUIAS={'freud-narcisismo':'Introducción del narcisismo','freud-pulsiones':'Pulsiones y destinos de pulsión','freud-represion':'La represión'};
 // Precios mientras responde el servicio (se reemplazan por los vigentes).
@@ -21,7 +23,7 @@ const b=document.createElement('button');b.className='carro-btn';b.type='button'
 b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span class="carro-n">0</span>';
 der&&der.prepend(b);
 const p=document.createElement('aside');p.className='carro';p.setAttribute('aria-label','Carrito');
-p.innerHTML='<div class="carro-cab"><h3>Tu carrito</h3><button type="button" class="carro-x" aria-label="Cerrar">×</button></div><div class="carro-aviso"></div><ul class="carro-l"></ul><div class="carro-sug"></div><div class="carro-pie"><div class="carro-t"><span>Total</span><b></b></div><p>IVA incluido. Pagas una vez en Mercado Pago y las claves te llegan al correo que uses al pagar.</p><a class="btn solid carro-pagar" href="#">Pagar con Mercado Pago</a></div>';
+p.innerHTML='<div class="carro-cab"><h3>Tu carrito</h3><button type="button" class="carro-x" aria-label="Cerrar">×</button></div><div class="carro-aviso"></div><ul class="carro-l"></ul><div class="carro-sug"></div><div class="carro-pie"><div class="carro-t"><span>Total</span><b></b></div><p>IVA incluido. Pagas una vez en Mercado Pago y las claves te llegan al correo que uses al pagar.</p><label class="carro-acepta"><input type="checkbox"> <span>Leí y acepto los <a href="/terminos" target="_blank" rel="noopener">términos y condiciones</a> y la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label><p class="carro-retracto">Puedes arrepentirte dentro de 10 días si no has activado la clave. Una vez activada, no hay retracto.</p><a class="btn solid carro-pagar" href="#">Pagar con Mercado Pago</a></div>';
 const fondo=document.createElement('div');fondo.className='carro-fondo';
 document.body.append(fondo,p);
 const abrir=()=>document.body.classList.add('carro-abierto'),cerrar=()=>document.body.classList.remove('carro-abierto');
@@ -32,8 +34,8 @@ function pintar(){const c=normalizar(leer()),ls=lineas(c);b.querySelector('.carr
  l.innerHTML=ls.length?ls.map(i=>`<li><div><b>${i.nombre}</b><small>${i.detalle}</small><button type="button" data-q="${i.id}">Quitar</button></div><span>${i.antes?`<s>${fmt(i.antes)}</s>`:''}${fmt(i.precio)}</span></li>`).join(''):'<li class="vacio">Todavía no agregas nada.</li>';
  l.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>guardar(leer().filter(i=>i!==x.dataset.q&&!(x.dataset.q==='G3'&&i.startsWith('G1:')))));
  p.querySelector('.carro-t b').textContent=fmt(ls.reduce((s,i)=>s+i.precio,0));
- const pagar=p.querySelector('.carro-pagar');pagar.classList.toggle('apagado',!ls.length);
- pagar.href=ls.length?`${API}/carrito/comprar?p=${encodeURIComponent(c.join(','))}&volver=${encodeURIComponent(location.pathname.replace(/\.html$/,''))}`:'#';
+ const pagar=p.querySelector('.carro-pagar'),acepta=p.querySelector('.carro-acepta input').checked;pagar.classList.toggle('apagado',!ls.length);pagar.classList.toggle('sin-aceptar',!!ls.length&&!acepta);pagar.setAttribute('aria-disabled',String(!ls.length||!acepta));
+ pagar.href=ls.length&&acepta?`${API}/carrito/comprar?p=${encodeURIComponent(c.join(','))}&volver=${encodeURIComponent(location.pathname.replace(/\.html$/,''))}&acepta=${encodeURIComponent(PV.terminos||'v1')}${T?'&t='+encodeURIComponent(T):''}`:'#';
  const s=p.querySelector('.carro-sug');
  if(c.includes('MC')&&!c.includes('CF')){s.innerHTML=`<p>¿Sumas Mi CFO? Junto con Mi consulta queda en ${fmt(PV.CF.conMC)}.</p><button type="button" class="btn">Agregar Mi CFO</button>`;s.querySelector('button').onclick=()=>agregar(['CF'])}
  else if(c.includes('CF')&&!c.includes('MC')){s.innerHTML=`<p>¿Sumas Mi consulta? Con ella, Mi CFO queda en ${fmt(PV.CF.conMC)}.</p><button type="button" class="btn">Agregar Mi consulta</button>`;s.querySelector('button').onclick=()=>agregar(['MC'])}
@@ -46,7 +48,8 @@ function modo(){b.style.display=ABIERTO&&document.querySelector('[data-agregar]'
  if(ABIERTO)pintar()}
 function agregar(ids){guardar(normalizar(leer().concat(ids)));abrir()}
 document.querySelectorAll('[data-agregar]').forEach(x=>{x.dataset.texto=x.textContent.trim();x.onclick=e=>{if(!ABIERTO)return;e.preventDefault();agregar(x.dataset.agregar.split(','))}});
-p.querySelector('.carro-pagar').addEventListener('click',e=>{if(!leer().length)e.preventDefault()});
+p.querySelector('.carro-acepta input').addEventListener('change',()=>{p.querySelector('.carro-acepta').classList.remove('falta');pintar()});
+p.querySelector('.carro-pagar').addEventListener('click',e=>{if(!leer().length){e.preventDefault();return}if(!p.querySelector('.carro-acepta input').checked){e.preventDefault();p.querySelector('.carro-acepta').classList.add('falta')}});
 // Vuelta desde Mercado Pago
 const est=new URLSearchParams(location.search).get('pago'),av=p.querySelector('.carro-aviso');
 if(est==='listo'){localStorage.removeItem(K);av.innerHTML='<p><b>Pago recibido.</b> Tus claves llegan en unos minutos al correo que usaste en Mercado Pago. Si no las ves, revisa la carpeta de spam o escríbenos a contacto@somosancora.cl.</p>';abrir()}
@@ -54,5 +57,5 @@ else if(est==='pendiente'){av.innerHTML='<p><b>Pago en revisión.</b> Cuando Mer
 else if(est==='no'){av.innerHTML='<p><b>El pago no se completó.</b> Tu carrito sigue aquí para intentarlo de nuevo.</p>';abrir()}
 if(est)history.replaceState(null,'',location.pathname+location.hash);
 modo();
-fetch(API+'/carrito/precios').then(r=>r.json()).then(j=>{if(j&&j.ok){PV=j.precios;ABIERTO=!!j.precios.ventasAbiertas;modo()}}).catch(()=>{});
+fetch(API+'/carrito/precios'+(T?'?t='+encodeURIComponent(T):'')).then(r=>r.json()).then(j=>{if(j&&j.ok){PV=j.precios;ABIERTO=!!j.precios.ventasAbiertas;modo()}}).catch(()=>{});
 })();
