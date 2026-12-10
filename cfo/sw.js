@@ -1,5 +1,5 @@
 /* Mi CFO · funciona sin internet. Cambia VERSION en cada actualización. */
-const VERSION = 'mi-cfo-v1.1.1b';
+const VERSION = 'mi-cfo-v1.1.2';
 const ARCHIVOS = ['./', 'index.html', 'app.css', 'vistas.css', 'manifest.webmanifest',
   'js/boveda.js', 'js/licencia.js', 'js/base.js', 'js/motor.js', 'js/vistas.js', 'js/herramientas.js',
   'vendor/xlsx.full.min.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js',

@@ -118,23 +118,39 @@ const Motor = (() => {
     const fechasDe = t => (String(t).match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || []).map(x => parseDate(x)).filter(Boolean);
     /* fecha de cierre: "Período Facturado ... hasta" o, si no, "Fecha Estado de Cuenta" */
     let cierre = null;
-    for (const t of textos) { const n = norm(t); if (/periodo facturado/.test(n) && !/anterior|proximo/.test(n)) { const ds = fechasDe(t); cierre = ds.length >= 2 ? ds[1] : ds[0]; if (cierre) break; } }
-    if (!cierre) for (const t of textos) if (/fecha (del )?estado de cuenta/.test(norm(t))) { cierre = fechasDe(t)[0]; if (cierre) break; }
+    for (const t of textos) {
+      /* solo lo que sigue al rótulo: en la misma línea puede venir "período anterior" de otra columna */
+      const i = t.search(/per[ií]odo\s+facturado/i); if (i < 0) continue;
+      const sub = t.slice(i), ds = fechasDe(sub); if (!ds.length) continue;
+      if (ds.length >= 2) { cierre = ds[1]; break; }
+      if (/hasta/i.test(sub)) { cierre = ds[0]; break; }
+      if (!/desde/i.test(sub)) { cierre = ds[0]; break; }
+    }
+    if (!cierre) for (const t of textos) if (/fecha (del )?estado de cuenta|estado de cuenta (inter)?nacional al \d/.test(norm(t))) { cierre = fechasDe(t)[0]; if (cierre) break; }
     /* el estado de cuenta entero cuenta para un solo mes: el que ocupa la mayor parte del período facturado */
     const mes = cierre ? claveMes(new Date(cierre.getFullYear(), cierre.getMonth(), cierre.getDate() - 15)) : null;
     const entero = t => parseInt(String(t).replace(/\./g, ''), 10) || 0;
-    const limpia = d => String(d).replace(/^\d{4}\s+(?=\S)/, '').replace(/^\d{6,}\s+/, '').replace(/\s*TASA\s+INT\.?.*$/i, '').replace(/\s+/g, ' ').trim();
-    const out = []; let dentro = false, pagos = 0;
+    /* fuera lo que no es el nombre del comercio: código de referencia, tasa, tipo de cuota, "compras P.A.T.", número largo al final */
+    const limpia = d => String(d).replace(/^\d{4,}\s+(?=\S)/, '').replace(/\s*TASA\s+INT\.?.*$/i, '')
+      .replace(/\s+(CUOTA\s+(COMERCIO|FIJA)|N\/CUOTAS\s+PRECIO|CUOTAS?\s+PRECIO\s+CONTADO)(\s+[\d,]+\s*%)?\s*$/i, '').replace(/\s+COMPRAS\s+P\.?A\.?T\.?\s*$/i, '')
+      .replace(/\s+\d{7,}$/, '').replace(/\s+/g, ' ').trim();
+    const out = []; let dentro = false, pagos = 0, pausa = false;
     for (const t of textos) {
+      /* salto de página (solo en PDF): termina el comprobante de pago del pie */
+      if (t === '\f') { pausa = false; continue; }
       const n = norm(t);
-      if (!dentro) { if (/descripcion operacion|periodo actual/.test(n)) dentro = true; continue; }
-      if (/^iii\b|vencimiento proximos|costos por atraso/.test(n)) break;
+      if (pausa && /descripcion operacion|periodo actual/.test(n)) pausa = false;
+      if (!dentro) { if (/descripcion operacion|periodo actual/.test(n) || (/fecha/.test(n) && /descripcion/.test(n) && /monto/.test(n))) dentro = true; continue; }
+      if (/^iii\b|vencimiento proximos|costos por atraso|informacion de pago/.test(n)) break;
+      /* el comprobante de pago al pie de la página no es parte del detalle; el detalle puede seguir en la página siguiente */
+      if (/comprobante de pago/.test(n)) { pausa = true; continue; }
+      if (pausa) continue;
       let m, fecha, desc, v, cuota = '';
       if (usd) {
         if (!(m = t.match(RE_TC_INT))) continue;
         const f = m[1].split('/'); if (!+f[0] || !+f[1]) continue;
         if (f[2]) fecha = parseDate(m[1]); else { const ref = cierre || new Date(); let y = ref.getFullYear(); if (+f[1] > ref.getMonth() + 1) y--; fecha = new Date(y, +f[1] - 1, +f[0]); }
-        desc = limpia(m[2]).replace(/\s+([A-Z]{2}|\d{2})$/, ''); v = parseAmt(m[4]) || 0;
+        desc = limpia(limpia(m[2]).replace(/\s+([A-Z]{2}|\d{2})$/, '')); v = parseAmt(m[4]) || 0;
         if (/^total |comisiones, otros cargos/.test(norm(desc))) continue;
       } else {
         if ((m = t.match(RE_TC_NAC))) { fecha = parseDate(m[1]); desc = limpia(m[2]); v = entero(m[7]); if (+m[6] > 1) cuota = ' · cuota ' + (+m[5]) + ' de ' + (+m[6]); }
@@ -144,7 +160,7 @@ const Motor = (() => {
       if (!fecha || !v || !desc) continue;
       if (v < 0) {
         /* lo que pagaste a la tarjeta no es ingreso ni gasto: el gasto son las compras */
-        if (/\bpago\b|\babono\b/.test(norm(desc))) { pagos++; continue; }
+        if (/\bpago\b|\babono\b|monto cancelado/.test(norm(desc))) { pagos++; continue; }
         desc = 'Devolución en tarjeta ' + desc;
       } else desc += cuota;
       const r = { fecha, desc, tc: 1 }; if (mes) r.mes = mes;
@@ -217,7 +233,7 @@ const Motor = (() => {
     const cab = norm(lineas.slice(0, 140).map(l => l.items.map(i => i.s).join(' ')).join(' '));
     const esNoFacturado = /movimientos no facturados|proxima facturacion|cuotas pendientes/.test(cab) && /tarjeta|valor cuota/.test(cab);
     if (esNoFacturado) { const er = new Error('tarjeta'); er.tarjeta = true; throw er; }
-    if (esEstadoTarjeta(cab)) return leerTarjeta(lineas.map(l => l.items.map(i => i.s).join(' ').replace(/\s+/g, ' ').trim()));
+    if (esEstadoTarjeta(cab)) { const tx = []; let pg = null; for (const l of lineas) { if (pg !== null && l.p !== pg) tx.push('\f'); pg = l.p; tx.push(l.items.map(i => i.s).join(' ').replace(/\s+/g, ' ').trim()); } return leerTarjeta(tx); }
     const anio = anioDe(lineas);
     const txtL = l => l.items.map(i => i.s).join(' ');
     const esFila0 = l => { const t = l.items[0] && l.items[0].s; return !!t && /^\d{1,2}[\/\-.](\d{1,2}|$)/.test(t); };
