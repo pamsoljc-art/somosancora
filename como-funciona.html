@@ -3,55 +3,90 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Forum&family=Questrial&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261210b"></head><body>
+<link rel="stylesheet" href="estilos.css?v=20261210b"><style id="cf2">
+.cf2-top{padding:60px 0 90px;background:var(--papel)}
+.cf2-top h1{font:400 clamp(56px,6.5vw,96px)/1 'Forum',serif;margin:24px 0 20px}
+.cf2{position:relative;overflow:hidden;padding:110px 0;scroll-margin-top:90px}
+.cf2.k1{background:#E3E8DD}.cf2.k2{background:#ECE1D8}.cf2.k3{background:#DCE3E3}.cf2.k4{background:#F1ECE4}
+.cf2 .cab{max-width:720px;margin-bottom:46px;position:relative}
+.cf2 .num{position:absolute;right:-30vw;top:-60px;font:400 300px/1 'Forum',serif;color:rgba(46,42,37,.05);pointer-events:none}
+.cf2 .cab:before{content:"";display:block;width:56px;height:2px;background:var(--arcilla);margin-bottom:22px}
+.cf2 h2{font:400 clamp(44px,5vw,72px)/1 'Forum',serif;margin-bottom:18px}
+.cf2 .cab p{color:#5b554c;font-size:18px;line-height:1.65}
+.cf2 .cf-g{margin:0 0 10px}
+.cf2 .tj{background:#F7F4EE;border-radius:14px;padding:16px 16px 20px;transition:transform .35s ease,box-shadow .35s ease}
+.cf2 .tj:hover{transform:translateY(-8px);box-shadow:0 26px 50px -30px rgba(46,42,37,.4)}
+.cf2 .cf-precios{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:none;gap:18px}
+.cf2 .cf-precios li b{white-space:nowrap}
+.cf2 .cf-precios>div{background:#F7F4EE;border-radius:14px;transition:transform .35s ease,box-shadow .35s ease}
+.cf2 .cf-precios>div:hover{transform:translateY(-6px);box-shadow:0 26px 50px -30px rgba(46,42,37,.35)}
+.cf2 .cf-nota{margin-top:30px;color:#5b554c}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.mini.m3{grid-template-columns:repeat(3,1fr)}
+.mini>div{background:#F7F4EE;border-radius:14px;padding:30px 26px;transition:transform .35s ease,box-shadow .35s ease}
+.mini>div:hover{transform:translateY(-8px);box-shadow:0 26px 50px -30px rgba(46,42,37,.4)}
+.mini b{display:block;font:400 44px/1 'Forum',serif;color:#C6A287;margin-bottom:14px}
+.mini h3{font:400 26px/1.15 'Forum',serif;margin-bottom:8px}
+.mini p{color:#5b554c;font-size:15px}
+.cf2 .rv.in:nth-child(2){transition-delay:.1s}.cf2 .rv.in:nth-child(3){transition-delay:.2s}.cf2 .rv.in:nth-child(4){transition-delay:.3s}
+@media(max-width:900px){.cf2{padding:80px 0}.mini,.mini.m3{grid-template-columns:1fr}.cf2 .cf-precios{grid-template-columns:1fr}.cf2 .num{right:-10px;top:-40px;font-size:180px}}
+</style>
+<script>document.addEventListener('DOMContentLoaded',()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.rv').forEach(el=>io.observe(el))})</script>
+</head><body>
 <div class="aviso">Herramientas para profesionales de la salud mental y para independientes. <a href="/#caminos">¿Atiendes por tu cuenta o tienes un centro?</a></div>
 <header id="top"><div class="wrap"><nav>
  <div class="izq"><a href="/">Inicio</a><a href="/#herramientas">Herramientas</a><a href="/#caminos">Cuál elegir</a><a href="/#nosotros">Sobre nosotros</a></div>
  <a href="/" class="logo" aria-label="Somos Áncora, inicio">Somos <b>Á</b>ncora</a>
  <div class="der"><a href="/#contacto" class="btn">Escríbenos</a></div>
 </nav></div></header>
-<section class="cf"><div class="wrap">
+<section class="cf2-top"><div class="wrap">
  <span class="miga"><a href="/">Inicio</a> · Cómo funciona</span>
- <h1>Cómo funciona</h1>
- <p class="cf-lead">Cuatro pasos para empezar a usar una herramienta de Somos Áncora. Cada una funciona en tu computador y la configuras tú, sin depender de nadie.</p>
- <nav class="cf-ind"><a href="#elegir"><span>1</span>Eliges</a><a href="#comprar"><span>2</span>La compras</a><a href="#activar"><span>3</span>La activas</a><a href="#usar"><span>4</span>La usas</a></nav>
+ <h1 class="rv">Cómo funciona</h1>
+ <p class="cf-lead rv">Cuatro pasos para empezar a usar una herramienta de Somos Áncora. Cada una funciona en tu computador y la configuras tú, sin depender de nadie.</p>
+ <nav class="cf-ind rv"><a href="#elegir"><span>1</span>Eliges</a><a href="#comprar"><span>2</span>La compras</a><a href="#activar"><span>3</span>La activas</a><a href="#usar"><span>4</span>La usas</a></nav>
+</div></section>
 
- <div class="cf-paso" id="elegir"><div class="n">1</div><div class="cf-tx">
-  <h2>Eliges</h2>
-  <p>Revisa qué hace cada herramienta y elige la que corresponde a tu forma de trabajo. Si ejerces de forma independiente, Mi consulta y Mi CFO se complementan. Si diriges un centro, DiVÍN está pensado para equipos.</p>
-  <div class="cf-g">
-   <a href="/mi-consulta" class="tj"><div class="im" style="background-image:url(img/miconsulta.jpg)"></div><small>Para independientes</small><h3>Mi consulta</h3><p>Agenda, fichas clínicas y cobros para quien atiende por su cuenta.</p><span class="ver">Ver más →</span></a>
-   <a href="/cfo" class="tj"><div class="im" style="background-image:url(img/micfo.jpg)"></div><small>Para todo independiente</small><h3>CFO para independientes</h3><p>Boletas de honorarios, reserva para impuestos e ingreso real.</p><span class="ver">Ver más →</span></a>
-   <a href="/divin" class="tj"><div class="im" style="background-image:url(img/divin-app.jpg)"></div><small>Para centros</small><h3>DiVÍN</h3><p>Gestión clínica para centros y equipos, al día con la ley.</p><span class="ver">Ver más →</span></a>
-   <a href="/guias" class="tj"><div class="im" style="background-image:url(img/guias-lector.jpg)"></div><small>Para estudiar</small><h3>Guías de estudio</h3><p>Textos de Freud y de otros autores, con la página de cada idea y normas APA.</p><span class="ver">Ver más →</span></a>
+<section class="cf2 k1" id="elegir"><div class="wrap">
+ <div class="cab rv"><span class="num">01</span><h2>Eliges</h2><p>Revisa qué hace cada herramienta y elige la que corresponde a tu forma de trabajo. Si ejerces de forma independiente, Mi consulta y Mi CFO se complementan. Si diriges un centro, DiVÍN está pensado para equipos.</p></div>
+ <div class="cf-g">
+   <a href="/mi-consulta" class="tj rv"><div class="im" style="background-image:url(img/miconsulta.jpg)"></div><small>Para independientes</small><h3>Mi consulta</h3><p>Agenda, fichas clínicas y cobros para quien atiende por su cuenta.</p><span class="ver">Ver más →</span></a>
+   <a href="/cfo" class="tj rv"><div class="im" style="background-image:url(img/micfo.jpg)"></div><small>Para todo independiente</small><h3>CFO para independientes</h3><p>Boletas de honorarios, reserva para impuestos e ingreso real.</p><span class="ver">Ver más →</span></a>
+   <a href="/divin" class="tj rv"><div class="im" style="background-image:url(img/divin-app.jpg)"></div><small>Para centros</small><h3>DiVÍN</h3><p>Gestión clínica para centros y equipos, al día con la ley.</p><span class="ver">Ver más →</span></a>
+   <a href="/guias" class="tj rv"><div class="im" style="background-image:url(img/guias-lector.jpg)"></div><small>Para estudiar</small><h3>Guías de estudio</h3><p>Textos de Freud y de otros autores, con la página de cada idea y normas APA.</p><span class="ver">Ver más →</span></a>
   </div>
-  <p class="cf-nota">¿No tienes claro cuál te conviene? <a href="/#caminos" class="link">Responde dos preguntas →</a></p>
- </div></div>
+  
+ <p class="cf-nota rv">¿No tienes claro cuál te conviene? <a href="/#caminos" class="link">Responde dos preguntas →</a></p>
+</div></section>
 
- <div class="cf-paso" id="comprar"><div class="n">2</div><div class="cf-tx">
-  <h2>La compras</h2>
-  <p>Mi consulta, Mi CFO y las Guías de estudio se pagan una sola vez. DiVÍN tiene un plan mensual o anual según el tamaño del centro. Todos los precios están en pesos chilenos e incluyen IVA.</p>
-  <div class="cf-precios">
-   <div><h3><a href="/mi-consulta">Mi consulta</a></h3><ul><li><span>Escritorio, pago único</span><b>$54.990</b></li><li><span>Precio de lanzamiento, primeras 20 compras o hasta el 31 de marzo de 2027</span><b>$39.990</b></li><li><span>Agenda en línea, se suma al Escritorio</span><b>$9.990 al mes o $99.990 al año</b></li></ul></div>
-   <div><h3><a href="/cfo">CFO para independientes</a></h3><ul><li><span>Pago único</span><b>$19.990</b></li><li><span>Precio fundador, primeras 30 personas o hasta el 31 de marzo de 2027</span><b>$14.990</b></li><li><span>Junto con Mi consulta</span><b>+ $10.000</b></li></ul></div>
-   <div><h3><a href="/guias">Guías de estudio</a></h3><ul><li><span>Una guía</span><b>$9.990</b></li><li><span>Pack de 3 guías, colección Freud 1914–1915</span><b>$24.990</b></li></ul></div>
-   <div><h3><a href="/divin">DiVÍN</a></h3><ul><li><span>Pequeño, hasta 5 profesionales</span><b>$44.990 al mes o $449.900 al año</b></li><li><span>Mediano, hasta 15 profesionales</span><b>$99.990 al mes o $999.900 al año</b></li><li><span>Grande, hasta 30 profesionales</span><b>$179.990 al mes o $1.799.900 al año</b></li></ul></div>
+<section class="cf2 k2" id="comprar"><div class="wrap">
+ <div class="cab rv"><span class="num">02</span><h2>La compras</h2><p>Mi consulta, Mi CFO y las Guías de estudio se pagan una sola vez. DiVÍN tiene un plan mensual o anual según el tamaño del centro. Todos los precios están en pesos chilenos e incluyen IVA.</p></div>
+ <div class="cf-precios">
+   <div class="rv"><h3><a href="/mi-consulta">Mi consulta</a></h3><ul><li><span>Escritorio, pago único</span><b>$54.990</b></li><li><span>Precio de lanzamiento, primeras 20 compras o hasta el 31 de marzo de 2027</span><b>$39.990</b></li><li><span>Agenda en línea, se suma al Escritorio</span><b>$9.990 al mes o $99.990 al año</b></li></ul></div>
+   <div class="rv"><h3><a href="/cfo">CFO para independientes</a></h3><ul><li><span>Pago único</span><b>$19.990</b></li><li><span>Precio fundador, primeras 30 personas o hasta el 31 de marzo de 2027</span><b>$14.990</b></li><li><span>Junto con Mi consulta</span><b>+ $10.000</b></li></ul></div>
+   <div class="rv"><h3><a href="/guias">Guías de estudio</a></h3><ul><li><span>Una guía</span><b>$9.990</b></li><li><span>Pack de 3 guías, colección Freud 1914–1915</span><b>$24.990</b></li></ul></div>
+   <div class="rv"><h3><a href="/divin">DiVÍN</a></h3><ul><li><span>Pequeño, hasta 5 profesionales</span><b>$44.990 al mes o $449.900 al año</b></li><li><span>Mediano, hasta 15 profesionales</span><b>$99.990 al mes o $999.900 al año</b></li><li><span>Grande, hasta 30 profesionales</span><b>$179.990 al mes o $1.799.900 al año</b></li></ul></div>
   </div>
-  <p>Una vez confirmado el pago, te enviamos por correo tu clave personal. Cada compra es de uso personal.</p>
- </div></div>
+  
+ <p class="cf-nota rv">Una vez confirmado el pago, te enviamos por correo tu clave personal. Cada compra es de uso personal.</p>
+</div></section>
 
- <div class="cf-paso" id="activar"><div class="n">3</div><div class="cf-tx">
-  <h2>La activas</h2>
-  <p>Abres la herramienta desde tu navegador, ingresas tu clave y creas tu contraseña. No necesitas instalar programas.</p>
-  <p>Una guía inicial te pide los datos básicos, como tu horario o tus valores, para dejarla lista en pocos minutos.</p>
- </div></div>
+<section class="cf2 k3" id="activar"><div class="wrap">
+ <div class="cab rv"><span class="num">03</span><h2>La activas</h2><p>No necesitas instalar programas. En pocos minutos la dejas lista.</p></div>
+ <div class="mini">
+  <div class="rv"><b>1</b><h3>Abres la herramienta</h3><p>Desde tu navegador, en tu computador.</p></div>
+  <div class="rv"><b>2</b><h3>Ingresas tu clave</h3><p>La que te llegó por correo al comprar.</p></div>
+  <div class="rv"><b>3</b><h3>Creas tu contraseña</h3><p>Solo tú la conoces.</p></div>
+  <div class="rv"><b>4</b><h3>Completas lo básico</h3><p>Una guía inicial te pide datos como tu horario o tus valores.</p></div>
+ </div>
+</div></section>
 
- <div class="cf-paso" id="usar"><div class="n">4</div><div class="cf-tx">
-  <h2>La usas</h2>
-  <p>La información queda guardada en tu computador, con respaldo cifrado. Somos Áncora no recibe ni ve los datos de tus pacientes ni tus datos financieros.</p>
-  <p>Si tienes una pregunta sobre el uso de la herramienta, nos escribes y te respondemos por correo dentro de dos días hábiles.</p>
-  <p class="cf-nota"><a href="mailto:contacto@somosancora.cl" class="link">contacto@somosancora.cl →</a></p>
- </div></div>
+<section class="cf2 k4" id="usar"><div class="wrap">
+ <div class="cab rv"><span class="num">04</span><h2>La usas</h2><p>Trabajas en tu computador, a tu ritmo.</p></div>
+ <div class="mini m3">
+  <div class="rv"><h3>Tus datos quedan contigo</h3><p>La información se guarda en tu computador, con respaldo cifrado.</p></div>
+  <div class="rv"><h3>Nadie más los ve</h3><p>Somos Áncora no recibe ni ve los datos de tus pacientes ni tus datos financieros.</p></div>
+  <div class="rv"><h3>Si tienes una duda</h3><p>Nos escribes y te respondemos por correo dentro de dos días hábiles.</p></div>
+ </div>
+ <p class="cf-nota rv"><a href="mailto:contacto@somosancora.cl" class="link">contacto@somosancora.cl →</a></p>
 </div></section>
 
 <footer><div class="wrap"><div class="cols">
