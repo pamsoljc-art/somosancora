@@ -1,0 +1,31 @@
+.carro-btn{position:relative;background:none;border:1px solid var(--linea);border-radius:999px;width:42px;height:42px;display:inline-grid;place-items:center;cursor:pointer;margin-right:12px;vertical-align:middle;transition:background .25s,border-color .25s}
+.carro-btn:hover{background:#fff;border-color:#6F7D6E}
+.carro-btn svg{width:20px;height:20px;fill:none;stroke:#2C2B27;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.carro-n{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#B07A5E;color:#fff;font:12px/18px 'Questrial';text-align:center;padding:0 4px;transform:scale(0);transition:transform .25s}
+.carro-btn.lleno .carro-n{transform:scale(1)}
+.carro-fondo{position:fixed;inset:0;background:rgba(46,42,37,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:90}
+.carro{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:#F6F4EF;z-index:91;transform:translateX(100%);transition:transform .4s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px -30px rgba(46,42,37,.5)}
+.carro-abierto .carro{transform:none}.carro-abierto .carro-fondo{opacity:1;pointer-events:auto}
+.carro-cab{display:flex;justify-content:space-between;align-items:center;padding:26px 28px;border-bottom:1px solid var(--linea)}
+.carro-cab h3{font:400 30px 'Forum',serif;margin:0}.carro-x{background:none;border:0;font:300 30px/1 'Questrial';cursor:pointer;color:#6E675D}
+.carro-l{list-style:none;margin:0;padding:8px 28px;flex:1;overflow:auto}
+.carro-l li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:18px 0;border-bottom:1px solid var(--linea)}
+.carro-l li b{font:400 22px 'Forum';display:block}.carro-l li small{font-size:13px;color:var(--gris)}
+.carro-l li span{font:400 22px 'Forum';align-self:center}
+.carro-l li button{grid-column:1;justify-self:start;background:none;border:0;padding:0;font:13px 'Questrial';color:#8E6E58;text-decoration:underline;cursor:pointer;margin-top:6px}
+.carro-l .vacio{display:block;color:var(--gris);border:0}
+.carro-sug{padding:0 28px}.carro-sug p{background:#D7DAD0;border-radius:14px;padding:14px 16px;font-size:14px;margin:12px 0 8px}.carro-sug .btn{width:100%;justify-content:center;text-align:center;box-sizing:border-box}
+.carro-pie{padding:20px 28px 28px;border-top:1px solid var(--linea);background:#ECE1D8}
+.carro-t{display:flex;justify-content:space-between;align-items:baseline}.carro-t span{font-size:14px}.carro-t b{font:400 34px 'Forum';font-weight:400}
+.carro-pie p{font-size:13px;color:#5b554c;margin:6px 0 16px}.carro-pagar{display:block;text-align:center}
+.pc .agregar{margin-top:18px;width:100%;text-align:center;justify-content:center;box-sizing:border-box}
+.carro-l li span{text-align:right}.carro-l li span s{display:block;font:13px 'Questrial';color:var(--gris)}
+.carro-l li div button{display:block;margin-top:8px}
+.carro-aviso p{margin:16px 28px 0;background:#D7DAD0;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5}
+.carro-pagar.apagado{opacity:.4;pointer-events:none}
+.agregar.ya{background:transparent;color:inherit;border:1px solid currentColor}
+.plan .agregar{margin-top:18px;text-align:center;justify-content:center;box-sizing:border-box;width:100%}
+.plan.c .agregar{background:var(--rosa);color:var(--hondo);border-color:var(--rosa)}
+.guias-elige{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.guias-elige li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;border-top:1px solid var(--linea);padding-top:8px}
+.guias-elige .agregar{margin:0;width:auto;padding:8px 14px;font-size:13px;white-space:nowrap}
