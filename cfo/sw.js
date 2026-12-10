@@ -1,10 +1,9 @@
 /* Mi CFO · funciona sin internet. Cambia VERSION en cada actualización. */
-const VERSION = 'mi-cfo-v1.1.0';
+const VERSION = 'mi-cfo-v1.1.0b';
 const ARCHIVOS = ['./', 'index.html', 'app.css', 'vistas.css', 'manifest.webmanifest',
   'js/boveda.js', 'js/licencia.js', 'js/base.js', 'js/motor.js', 'js/vistas.js', 'js/herramientas.js',
   'vendor/xlsx.full.min.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js',
-  'fonts/lora-latin-400-normal.woff2', 'fonts/lora-latin-500-normal.woff2', 'fonts/lora-latin-400-italic.woff2', 'fonts/lora-latin-500-italic.woff2',
-  'fonts/source-sans-3-latin-400-normal.woff2', 'fonts/source-sans-3-latin-500-normal.woff2', 'fonts/source-sans-3-latin-600-normal.woff2',
+  'fonts/forum-latin-400-normal.woff2', 'fonts/questrial-latin-400-normal.woff2',
   'icons/icono-192.png', 'icons/icono-512.png', 'icons/icono-maskable-512.png', 'icons/apple-touch-icon.png'];
 /* Al instalar se baja cada archivo saltándose cualquier copia guardada (del navegador o del servidor),
    para que una versión nueva nunca quede mezclada con archivos de la anterior. */

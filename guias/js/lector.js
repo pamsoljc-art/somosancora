@@ -40,7 +40,7 @@
           <div style="margin-top:20px"><button class="btn" type="submit">Activar</button></div>
         </form>
         <section>
-          <h2 style="font-family:Lora,serif;font-weight:500;font-size:21px;margin:0">Cómo se usa</h2>
+          <h2 style="font-family:Forum,serif;font-weight:400;font-size:21px;margin:0">Cómo se usa</h2>
           <ol class="pasos">
             <li><b>Activa tu clave</b>Una clave sirve en un computador. Si cambias de computador, la liberas en el antiguo y la activas en el nuevo.</li>
             <li><b>Lee con tu libro al lado</b>Cada idea lleva la página de la edición de referencia, para que la encuentres y la cites.</li>

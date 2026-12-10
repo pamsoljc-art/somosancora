@@ -1,9 +1,8 @@
 // Guarda el lector y las guías cifradas en este computador para leer sin internet.
-const CACHE = 'ancora-guias-v3';
+const CACHE = 'ancora-guias-v4';
 const ARCHIVOS = ['./', 'index.html', 'lector.css', 'js/licencia.js', 'js/lector.js',
   'contenido/catalogo.json', 'contenido/impresion.css',
-  'fonts/lora-latin-400-normal.woff2', 'fonts/lora-latin-400-italic.woff2', 'fonts/lora-latin-500-normal.woff2',
-  'fonts/source-sans-3-latin-400-normal.woff2', 'fonts/source-sans-3-latin-600-normal.woff2', 'icons/icono-192.png'];
+  'fonts/forum-latin-400-normal.woff2', 'fonts/questrial-latin-400-normal.woff2', 'icons/icono-192.png'];
 // Además guarda todas las guías del catálogo (siguen cifradas; solo se abren con su llave).
 const guiasDelCatalogo = () => fetch('contenido/catalogo.json').then((r) => r.json()).then((d) => (d.guias || []).map((g) => `contenido/${g.id}.json`)).catch(() => []);
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then(async (c) => {

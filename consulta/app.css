@@ -268,14 +268,12 @@ a.card.hl:hover{border-color:var(--arcilla)}
 .mail2 .mb{padding:10px 16px 16px;font-size:14px}
 .mail2 .mb p{margin-bottom:10px}
 /* ===== Escritorio v1 ===== */
-@font-face{font-family:'Lora';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lora-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Lora';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/lora-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:'Lora';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/lora-latin-400-italic.woff2) format('woff2')}
-@font-face{font-family:'Lora';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/lora-latin-500-italic.woff2) format('woff2')}
-@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/source-sans-3-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format('woff2')}
-:root{--serif:'Lora',Georgia,serif;--sans:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif}
+@font-face{font-family:'Forum';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/forum-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Questrial';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/questrial-latin-400-normal.woff2) format('woff2')}
+:root{--serif:'Forum',Georgia,serif;--sans:'Questrial',system-ui,-apple-system,'Segoe UI',sans-serif}
+h1 i,h2 i,h3 i{font-style:normal}
+.eyebrow{font:500 13px/1.4 var(--sans);letter-spacing:0;text-transform:none}
+th{letter-spacing:0;text-transform:none;font-size:12px}
 body{font-size:15.5px}
 .shell{min-height:100vh}.side{height:100vh}
 h1{font-size:38px;line-height:1.12}

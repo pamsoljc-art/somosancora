@@ -71,7 +71,7 @@ h2.hq{display:flex;align-items:center;gap:8px;position:relative;font:600 16px/1.
 .tb-cab h1{font-size:34px}
 .tb-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .panel{background:var(--papel);border:1px solid var(--linea);border-radius:var(--r);padding:0 16px 16px;min-width:0}
-.banda{font:600 12.5px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--tinta);background:var(--salvia-banda);margin:0 -16px 14px;padding:9px 16px;border-radius:calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0}
+.banda{font:600 14px/1.2 var(--sans);letter-spacing:0;color:var(--tinta);background:var(--salvia-banda);margin:0 -16px 14px;padding:9px 16px;border-radius:calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0}
 .tb-arriba{display:grid;grid-template-columns:292px minmax(0,1fr);gap:16px;align-items:stretch}
 .tb-lado{display:grid;gap:16px;align-content:start;grid-template-rows:auto 1fr}
 .tb-der{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
@@ -138,7 +138,7 @@ table.gastos{width:100%;border-collapse:collapse;font-size:15px;font-variant-num
 .gastos th,.gastos td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--linea);white-space:nowrap}
 .gastos th:first-child,.gastos td:first-child{text-align:left;padding-left:16px;white-space:normal}
 .gastos th:last-child,.gastos td:last-child{padding-right:16px}
-.gastos thead th{background:var(--salvia);color:#fff;font-weight:600;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border-bottom:0}
+.gastos thead th{background:var(--salvia);color:#fff;font-weight:600;font-size:13px;letter-spacing:0;border-bottom:0}
 .gastos tbody tr:nth-child(even){background:#FAF9F6}
 .gastos tfoot td{font-weight:600;border-bottom:0;background:var(--salvia-banda)}
 .gastos .pos{color:var(--salvia-osc);font-weight:600}
