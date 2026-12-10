@@ -4,7 +4,7 @@ Cas.PAGOS = {
   total: ['Me pagan el total y yo pago el impuesto', 'A mi cuenta llega el monto completo de la boleta. El impuesto lo pago yo.'],
   mixto: ['Unos sí y otros no', 'Algunos clientes me retienen y otros me pagan el total, por ejemplo los del extranjero.']
 };
-Cas.BANCOS = ['BICE', 'BancoEstado', 'Falabella', 'Santander', 'Scotiabank', 'tarjeta CMR'];
+Cas.BANCOS = ['BICE', 'BancoEstado', 'Falabella', 'Santander', 'Scotiabank', 'Security', 'tarjeta CMR'];
 Cas.pasosCartola = () => `<ol class="pasos">
   <li>Entra a la página web de tu banco desde el computador, con tu RUT y tu clave.</li>
   <li>Ve a tu cuenta (corriente, vista o RUT) o a tu tarjeta.</li>

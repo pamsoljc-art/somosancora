@@ -219,49 +219,106 @@ const Motor = (() => {
     if (esNoFacturado) { const er = new Error('tarjeta'); er.tarjeta = true; throw er; }
     if (esEstadoTarjeta(cab)) return leerTarjeta(lineas.map(l => l.items.map(i => i.s).join(' ').replace(/\s+/g, ' ').trim()));
     const anio = anioDe(lineas);
-    let col = {};
-    for (const l of lineas) {
-      const c = {};
-      const txt = norm(l.items.map(i => i.s).join(' ')); if (!/fecha|descripci|detalle|glosa/.test(txt)) continue;
-      for (const it of l.items) {
-        const t = norm(it.s); const cx = it.x + it.w / 2; if (t.length > 30) continue;
-        if (/^(cheques y otros )?(cargos?|debitos?|giros?|egresos?)\b/.test(t)) c.cargo = cx;
-        else if (/^(depositos y otros )?(abonos?|creditos?|depositos?|ingresos?)\b/.test(t)) c.abono = cx;
-        else if (/^saldo/.test(t)) c.saldo = cx;
-        else if (/^(monto|importe)/.test(t)) c.monto = cx;
+    const txtL = l => l.items.map(i => i.s).join(' ');
+    const esFila0 = l => { const t = l.items[0] && l.items[0].s; return !!t && /^\d{1,2}[\/\-.](\d{1,2}|$)/.test(t); };
+    /* cabecera de la tabla de movimientos. Puede venir en dos líneas ("CHEQUES Y OTROS" arriba, "CARGOS" abajo) */
+    function leerCab(l) {
+      if (!/fecha|descripci|detalle|glosa/.test(norm(txtL(l)))) return null;
+      const its = []; for (const o of lineas) if (o.p === l.p && o.y <= l.y + 7 && o.y >= l.y - 15 && (o === l || !esFila0(o))) its.push(...o.items);
+      const c = {}, otros = [];
+      const pon = (k, it) => { const r = c[k] || (c[k] = { x0: it.x, x1: it.x + it.w }); r.x0 = Math.min(r.x0, it.x); r.x1 = Math.max(r.x1, it.x + it.w); };
+      for (const it of its) {
+        const t = norm(it.s); if (t.length > 30) continue;
+        if (/^(cheques y otros )?(cargos?|debitos?|giros?|egresos?)\b/.test(t)) pon('cargo', it);
+        else if (/^(depositos y otros )?(abonos?|creditos?|depositos?|ingresos?)\b/.test(t)) pon('abono', it);
+        else if (/^saldo/.test(t)) pon('saldo', it);
+        else if (/^(monto|importe)/.test(t)) pon('monto', it);
+        else if (/^fecha/.test(t)) { if (!c.fecha) pon('fecha', it); }
+        else if (/^(sucursal|oficina|canal)\b/.test(t)) pon('suc', it);
+        else if (/^(n[º°o]\.? ?)?(dcto|docto|documento|doc\.?|operacion)\b/.test(t)) pon('doc', it);
+        else otros.push(it);
       }
-      if ((c.cargo && c.abono) || c.monto) { col = c; l._row = true; break; }
+      if (!((c.cargo && c.abono) || c.monto)) return null;
+      /* la otra mitad de un rótulo de dos líneas ensancha su columna */
+      for (const it of otros) for (const k of ['cargo', 'abono', 'saldo', 'monto']) { const r = c[k]; if (r && it.w < 120 && it.x < r.x1 && it.x + it.w > r.x0) { r.x0 = Math.min(r.x0, it.x); r.x1 = Math.max(r.x1, it.x + it.w); } }
+      for (const k in c) c[k].cx = (c[k].x0 + c[k].x1) / 2;
+      return c;
+    }
+    let col = {}, primera = null; const cabDe = {};
+    for (const l of lineas) {
+      if (cabDe[l.p] || esFila0(l)) continue;
+      const c = leerCab(l); if (!c) continue;
+      cabDe[l.p] = { y: l.y, c }; l._row = true; if (!primera) { primera = l; col = c; }
+    }
+    /* año de las fechas que vienen sin año ("03/11", "11/May."): el del período de la cartola */
+    let ref = null;
+    for (let i = 0; i < lineas.length; i++) {
+      const l = lineas[i];
+      if (primera ? (l.p > primera.p || (l.p === primera.p && l.y <= primera.y)) : i > 60) break;
+      if (!/hasta|final|emision|periodo|desde|inicio/.test(norm(txtL(l)))) continue;
+      for (const o of lineas) if (o.p === l.p && o.y <= l.y && o.y >= l.y - 16) for (const f of (txtL(o).match(/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}\b/g) || [])) { const d = parseDate(f); if (d && (!ref || d > ref)) ref = d; }
+    }
+    const anioDeMes = m => ref ? (m > ref.getMonth() ? ref.getFullYear() - 1 : ref.getFullYear()) : anio;
+    const fechaCorta = t => { const m = norm(t).match(/^(\d{1,2})[\s\-\/.]+(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*\.?$/); return m ? { d: +m[1], m: MESES_TXT[m[2]] } : null; };
+    /* a qué columna pertenece un monto: la que tiene encima; si no, la última que empieza antes de donde termina el número */
+    function asigna(m, C) {
+      const ks = ['cargo', 'abono', 'saldo', 'monto'].filter(k => C[k]);
+      let best = null, bo = 0; for (const k of ks) { const o = Math.min(m.x1, C[k].x1) - Math.max(m.x0, C[k].x0); if (o > bo) { bo = o; best = k; } }
+      if (best) return best;
+      const antes = ks.filter(k => C[k].x0 <= m.x1).sort((a, b) => C[a].x0 - C[b].x0); if (antes.length) return antes[antes.length - 1];
+      let bd = 1e9; for (const k of ks) { const d = Math.abs(C[k].cx - m.cx); if (d < bd) { bd = d; best = k; } } return best;
     }
     const out = [];
     for (const l of lineas) {
       const its = l.items; if (its.length < 3) continue;
+      /* solo la tabla de movimientos: nada de lo que va antes de su cabecera (datos del cliente, resumen, saldos) */
+      const cb = cabDe[l.p]; if (primera && (l.p < primera.p || (cb && l.y >= cb.y))) continue;
+      const C = (cb && cb.c) || col;
       /* cabeceras con fecha y monto que no son movimientos: saldo inicial, período de la cartola, fecha de emisión */
       if (/saldo (inicial|anterior|final)|fecha (de )?emision|\bdesde\b.*\bhasta\b/.test(norm(its.map(i => i.s).join(' ')))) continue;
+      const enFecha = it => !C.fecha || (it.x < C.fecha.x1 + 30 && it.x + it.w > C.fecha.x0 - 30);
       let fecha = null; const usados = new Set();
       for (let i = 0; i < its.length && !fecha; i++) {
+        if (!enFecha(its[i])) continue;
         const t = its[i].s, t3 = [t, its[i + 1] && its[i + 1].s, its[i + 2] && its[i + 2].s].filter(Boolean).join(' ');
         const fm = t.match(RE_FECHA) || (i === 0 ? t.split(' ')[0].match(RE_FECHA) : null);
-        if (fm && (fm[3] || i === 0)) { let y = fm[3] ? +fm[3] : anio; if (y < 100) y += 2000; if (+fm[2] >= 1 && +fm[2] <= 12) { fecha = new Date(y, +fm[2] - 1, +fm[1]); usados.add(i); if (i === 0 && t.trim() !== fm[0]) its[0]._resto = t.replace(fm[0], '').trim(); } continue; }
+        if (fm && (fm[3] || i === 0)) { let y = fm[3] ? +fm[3] : anioDeMes(+fm[2] - 1); if (y < 100) y += 2000; if (+fm[2] >= 1 && +fm[2] <= 12) { fecha = new Date(y, +fm[2] - 1, +fm[1]); usados.add(i); if (i === 0 && t.trim() !== fm[0]) its[0]._resto = C.suc ? '' : t.replace(fm[0], '').trim(); } continue; }
         const ft = fechaTxt(t) || (i < 2 && fechaTxt(t3));
-        if (ft) { fecha = ft; usados.add(i); if (!fechaTxt(t)) { usados.add(i + 1); usados.add(i + 2); } }
+        if (ft) { fecha = ft; usados.add(i); if (!fechaTxt(t)) { usados.add(i + 1); usados.add(i + 2); } continue; }
+        if (i < 2) {
+          let fc = fechaCorta(t), dos = false; if (!fc && its[i + 1]) { fc = fechaCorta(t + its[i + 1].s); dos = !!fc; }
+          if (fc) { fecha = new Date(anioDeMes(fc.m), fc.m, fc.d); usados.add(i); if (dos) usados.add(i + 1); }
+        }
       }
       if (!fecha || isNaN(fecha)) continue;
+      const xs = ['cargo', 'abono', 'saldo', 'monto'].filter(k => C[k]).map(k => C[k].x0); const minX = xs.length ? Math.min(...xs) - 50 : -1e9;
       const montos = [], desc = []; let signo = 0;
       its.forEach((it, i) => {
-        if (usados.has(i)) return; const s = (it._resto != null ? it._resto : it.s).trim(); if (!s) return;
-        const n = norm(s);
-        if (/^(cargos?|debitos?)$/.test(n)) { signo = -1; return; }
-        if (/^(abonos?|creditos?)$/.test(n)) { signo = 1; return; }
-        if (RE_MONTO.test(s.replace(/\s/g, '')) && /\d{3}|\$/.test(s) && !/^0\d/.test(s.replace(/[$\s]/g, ''))) montos.push({ v: parseAmt(s), cx: it.x + it.w / 2, neg: /^-|-$/.test(s) });
-        else if (/^\d+$|^[-$]$/.test(s)) return;
+        if (usados.has(i)) return; let s = (it._resto != null ? it._resto : it.s).trim(); if (!s) return;
+        const n = norm(s), x1 = it.x + it.w, cx = it.x + it.w / 2;
+        /* la palabra suelta "cargo" o "abono" solo indica el signo cuando el banco no trae columnas separadas */
+        if (!(C.cargo && C.abono)) {
+          if (/^(cargos?|debitos?)$/.test(n)) { signo = -1; return; }
+          if (/^(abonos?|creditos?)$/.test(n)) { signo = 1; return; }
+        }
+        /* columnas que no son glosa ni monto: sucursal y número de documento */
+        if (C.suc && cx > C.suc.x0 - 8 && cx < C.suc.x1 + 8) return;
+        const enDoc = C.doc && it.x < C.doc.x1 + 12 && x1 > C.doc.x0 - 12;
+        if (enDoc && /^\d+$/.test(s)) return;
+        if (C.doc && x1 > C.doc.x0 - 12 && x1 < C.doc.x1 + 12) s = s.replace(/\s+\d{6,}$/, '');
+        const bajoCol = ['cargo', 'abono', 'monto'].some(k => C[k] && it.x < C[k].x1 + 6 && x1 > C[k].x0);
+        const esMonto = RE_MONTO.test(s.replace(/\s/g, '')) && (/\d{3}|\$/.test(s) || bajoCol) && !/^0\d/.test(s.replace(/[$\s]/g, ''));
+        /* un número a la izquierda de las columnas de montos es parte de la glosa (código de local, n.º de cuota) */
+        if (esMonto && x1 > minX) montos.push({ v: parseAmt(s), x0: it.x, x1, cx, neg: /^-|-$/.test(s) });
+        else if (/^\d+$|^\d{7,}[kK]$|^[-$]$/.test(s)) return;
         else if (!RE_FECHA.test(s)) desc.push(s);
       });
       if (!montos.length) continue;
       let monto = null, saldo = null;
-      if (col.cargo || col.abono || col.monto) {
-        const cerca = m => { let best = null, bd = 1e9; for (const k of ['cargo', 'abono', 'saldo', 'monto']) if (col[k] != null) { const d = Math.abs(col[k] - m.cx); if (d < bd) { bd = d; best = k; } } return best; };
-        for (const m of montos) {
-          const k = cerca(m);
+      if (C.cargo || C.abono || C.monto) {
+        const nz = montos.filter(m => m.v);
+        for (const m of (nz.length ? nz : montos)) {
+          const k = asigna(m, C);
           if (k === 'abono') monto = Math.abs(m.v); else if (k === 'cargo') monto = -Math.abs(m.v);
           else if (k === 'monto') monto = (m.neg || signo < 0) ? -Math.abs(m.v) : m.v; else if (k === 'saldo') saldo = m.v;
         }
@@ -270,7 +327,7 @@ const Motor = (() => {
         else { const m = montos[0]; monto = (m.neg || signo < 0) ? -Math.abs(m.v) : m.v; }
       }
       if (!monto) continue;
-      out.push({ fecha, desc: limpiarDesc(desc.join(' ')), monto, saldo, _sinCol: !(col.cargo && col.abono) && !signo, _l: l });
+      out.push({ fecha, desc: limpiarDesc(desc.join(' ')), monto, saldo, _sinCol: !(C.cargo && C.abono) && !signo, _l: l });
       l._row = out[out.length - 1];
     }
     /* descripciones partidas en varias líneas: pegar cada línea suelta a la fila con fecha más cercana */
@@ -290,14 +347,41 @@ const Motor = (() => {
       r.desc = [...arriba, r.desc, ...abajo].join(' ').replace(/\s+/g, ' ').trim();
     }
     /* sin columnas cargo/abono: usar saldo corrido o palabras clave para el signo */
-    let saldoIni = null; for (const l of lineas) { const t = l.items.map(i => i.s).join(' '); if (/saldo (anterior|inicial)/i.test(t)) { const m = t.match(/\$?\s?\d{1,3}(?:\.\d{3})+/); if (m) { saldoIni = parseAmt(m[0]); break; } } }
+    const RE_NUM = /-?\$?\s?\d{1,3}(?:\.\d{3})+|-?\$?\s?\d+/;
+    let saldoIni = null;
+    for (const l of lineas) {
+      const t = txtL(l), pos = t.search(/saldo\s+(anterior|inicial)/i); if (pos < 0) continue;
+      const m = t.slice(pos).replace(/saldo\s+(anterior|inicial)/i, '').match(/^[^\d]{0,12}(-?\$?\s?\d{1,3}(?:\.\d{3})+|-?\d+)(?!\/)/);
+      if (m) { saldoIni = parseAmt(m[1]); break; }
+      /* el rótulo arriba y el número en la línea de abajo */
+      const lab = l.items.find(i => /anterior|inicial/.test(norm(i.s))); const sig = lineas.find(o => o.p === l.p && o.y < l.y && o.y >= l.y - 18);
+      if (lab && sig) { let best = null, bd = 1e9; for (const it of sig.items) if (RE_MONTO.test(it.s.replace(/\s/g, ''))) { const d = Math.abs(it.x + it.w / 2 - (lab.x + lab.w / 2)); if (d < bd) { bd = d; best = it; } } if (best) { saldoIni = parseAmt(best.s); break; } }
+    }
+    /* comprobación con los saldos del banco: si el saldo sube es un abono y si baja es un cargo, digan lo que digan las columnas */
+    function cadena(rows, aplicar) {
+      let prev = saldoIni, g = [], n = 0;
+      for (const r of rows) {
+        g.push(r); if (r.saldo == null) continue;
+        if (prev != null) {
+          const d = r.saldo - prev, sum = g.reduce((a, x) => a + x.monto, 0);
+          if (Math.abs(d - sum) < 1) { n += g.length; if (aplicar) g.forEach(x => x._ok = true); }
+          else if (g.length === 1 && Math.abs(Math.abs(d) - Math.abs(r.monto)) < 1) { n++; if (aplicar) { r.monto = d > 0 ? Math.abs(r.monto) : -Math.abs(r.monto); r._ok = true; } }
+          else if (Math.abs(d + sum) < 1) { n += g.length; if (aplicar) g.forEach(x => { x.monto = -x.monto; x._ok = true; }); }
+        }
+        prev = r.saldo; g = [];
+      }
+      return n;
+    }
+    const alReves = out.slice().reverse(); const nAsc = cadena(out, false), nDes = cadena(alReves, false);
+    if (nAsc || nDes) cadena(nDes > nAsc ? alReves : out, true);
     for (let i = 0; i < out.length; i++) {
-      const r = out[i]; if (!r._sinCol || r.monto < 0) continue;
+      const r = out[i]; if (!r._sinCol || r._ok || r.monto < 0) continue;
       const prev = i > 0 ? out[i - 1].saldo : saldoIni;
       if (r.saldo != null && prev != null) { const d = r.saldo - prev; if (Math.abs(Math.abs(d) - Math.abs(r.monto)) < 1) r.monto = d > 0 ? Math.abs(r.monto) : -Math.abs(r.monto); }
       else { const d = norm(r.desc); if (!/abono|deposito|transf\.?(erencia)?( electronica)? de|recibida|devolucion|remuneracion|sueldo/.test(d)) r.monto = -Math.abs(r.monto); }
     }
-    return out.map(({ fecha, desc, monto }) => ({ fecha, desc, monto }));
+    out.cuadra = { filas: out.length, ok: out.filter(r => r._ok).length };
+    const fin = out.map(({ fecha, desc, monto }) => ({ fecha, desc, monto })); fin.cuadra = out.cuadra; return fin;
   }
 
   /* ---------- categorías de gasto ----------
@@ -369,7 +453,9 @@ const Motor = (() => {
     const bm = n0.match(/abono por transferencia de (.+?) rut/) || n0.match(/^transferencia de .+? a (.+?) rut/) || n0.match(/^tef (?:a|de) (?:cuenta )?(.+)/);
     if (bm) return bm[1].split(' ').slice(0, 3).join(' ');
     const rem = n0.match(/^(remuneracion|sueldo)\s+(.+)/); if (rem) return 'Sueldo · ' + rem[2].split(' ').slice(0, 3).join(' ');
-    let d = n0.replace(/^\d{6,}k?\s+/, '').replace(/^(transf(erencia)?\.?|trans\.)\s*(fondos )?/, 'transf ').replace(/^(transf(erencia)?\.?( electronica)?( de fondos)?|traspaso|tef)\s*(recibida\s*)?(de|desde|para|a)?\s*/, '');
+    let d = n0.replace(/^\d{6,}k?\s+/, '').replace(/^(transf(erencia)?\.?|trans\.)\s*(fondos )?/, 'transf ').replace(/^(transf(erencia)?\.?( electronica)?( de fondos)?|traspaso|tef)\s*(recibida\s*)?(desde|de|para|a)?\s*/, '')
+      /* "transferencia desde Santander de Fulano" o "a Santander para Fulano": el banco no es el nombre */
+      .replace(/^(?:banco )?(?:santander|scotiabank|scotia|bci|bice|itau|security|falabella|ripley|chile|edwards|estado|bancoestado|consorcio|internacional|hsbc|bbva|coopeuch|tenpo|mach|mercado ?pago)\s+(?:de|para|a)\s+/, '');
     /* fuera números largos y RUT con su dígito verificador ("14759724-K") */
     d = d.replace(/\b\d{6,}(-[\dk])?(?=\s|$)/g, '').replace(/(^|\s)[.\-]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
     return d.split(' ').slice(0, 3).join(' ') || n0;
@@ -743,6 +829,6 @@ const Motor = (() => {
     get pend() { return pend; }, cancelar() { pend = null; },
     procesar, prepararRevision, resumir, confirmarMes, reabrir, borrarMes, recalcular, fijarRetiene, fijarPago,
     mesesOrdenados, presupuestoDe, promedioCat, hayPresupuesto, totalesAnio, exportarMes, exportarAnio, cargarDemo,
-    _interno: { readRows, contraparte, claveCompra, categoria, catAuto, parseDate, leerArchivo, leerPdf, leerTarjeta, esMio }
+    _interno: { readRows, contraparte, claveCompra, categoria, catAuto, parseDate, leerArchivo, leerPdf, leerTarjeta, esMio, lineasPdf }
   };
 })();

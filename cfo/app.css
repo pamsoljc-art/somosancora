@@ -1,10 +1,17 @@
 /* Mi CFO · Somos Áncora · cascarón. Colores comunes de los productos Somos Áncora. */
+@font-face{font-family:'Lora';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lora-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/lora-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/lora-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/lora-latin-500-italic.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/source-sans-3-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format('woff2')}
 
 :root{
   --fondo:#F6F4EF; --papel:#FFFFFF; --tinta:#2C2B27; --tinta2:#5C5A52; --tinta3:#85827A; --linea:#E3E1D9;
   --salvia:#6F7D6E; --salvia-osc:#566355; --salvia-clara:#BEC5B6; --salvia-banda:#D7DAD0; --salvia-suave:#EEF0EA;
   --terracota:#C6A287; --durazno:#D9C2B0; --durazno-suave:#F3E9E1; --cafe:#8E6E58; --alerta:#A6603F; --alerta-suave:#F4E6DE;
-  --serif:'Forum',Georgia,serif; --sans:'Questrial',system-ui,sans-serif; --r:10px;
+  --serif:'Lora',Georgia,serif; --sans:'Source Sans 3',system-ui,sans-serif; --r:10px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -188,11 +195,3 @@ a{color:var(--salvia-osc)}
 .aviso-v{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:999;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);background:#2C2B27;color:#fff;padding:12px 14px 12px 18px;border-radius:14px;font-size:15px;line-height:1.35;box-shadow:0 14px 34px -14px rgba(0,0,0,.55)}
 .aviso-v button{flex:none;background:#fff;color:#2C2B27;border:0;border-radius:10px;padding:9px 14px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
 @media (max-width:560px){.aviso-v{flex-direction:column;align-items:stretch;text-align:center;left:12px;right:12px;transform:none}}
-
-@font-face{font-family:'Forum';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/forum-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Questrial';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/questrial-latin-400-normal.woff2) format('woff2')}
-:root{--serif:'Forum',Georgia,serif;--sans:'Questrial',system-ui,-apple-system,'Segoe UI',sans-serif}
-h1 i,h2 i,h3 i{font-style:normal}
-.eyebrow{font:500 13px/1.4 var(--sans);letter-spacing:0;text-transform:none}
-th{letter-spacing:0;text-transform:none;font-size:12px}
-.acento{font-style:normal}
