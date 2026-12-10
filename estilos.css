@@ -154,7 +154,7 @@ footer{background:var(--tinta);color:var(--rosa);padding:80px 0 34px;overflow:hi
 footer .cols{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;font-size:14px;color:#BDB4A8}
 footer .cols b{display:block;font:500 13px 'Questrial';letter-spacing:0;text-transform:none;color:var(--salvia);margin-bottom:13px}
 footer .cols a{display:block;margin-bottom:6px}footer .cols a:hover{color:#fff}
-footer .gigante{font:400 clamp(120px,22vw,330px)/1.05 'Forum',serif;letter-spacing:-.02em;margin-top:60px;color:#3D3832;white-space:nowrap}
+footer .gigante{font:400 clamp(60px,12vw,172px)/1.05 'Forum',serif;letter-spacing:-.02em;margin-top:60px;color:#3D3832;white-space:nowrap}
 footer .gigante b{font-weight:400;color:var(--arcilla)}
 footer .legal{display:flex;justify-content:space-between;font-size:12px;color:#8E867B;margin-top:20px}
 /* reveal */
