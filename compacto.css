@@ -1,0 +1,16 @@
+/* Versión compacta (propuesta) */
+@media(min-width:901px){
+.sh{padding:36px 0 56px}.sh .grid{gap:56px}.sh h1{font-size:clamp(56px,5.6vw,88px);margin:16px 0 16px}.sh .lead{margin-bottom:24px}
+.sh .foto{aspect-ratio:auto;height:440px}
+.sh .que-mini{font:400 22px/1.3 'Forum',serif;color:var(--musgo);margin:0 0 22px;max-width:470px}
+.sh .que-mini i{color:var(--arcilla)}
+.demo{padding:70px 0;text-align:left}.demo .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center}
+.demo h2{margin:12px 0 16px}.demo video{max-width:none;margin:0}.demo .nota{margin-top:0}
+.feat{padding:70px 0}.feat h2,.ley h2{margin:12px 0 30px}
+.f3{gap:14px}.fc{min-height:0;padding:26px 26px 24px;border-radius:20px}.fc h3{font-size:26px;margin:14px 0 8px}.fc p{font-size:14.5px}
+.divin{padding:70px 0!important}.divin h2{margin:12px 0 28px!important}.plan{min-height:0;padding:28px 28px 26px}.plan .p{font-size:44px;margin:18px 0 8px}
+.ley{padding:70px 0}.l3 div{padding:24px 28px 6px 0}.l3 b{font-size:24px}.l3 small{margin-bottom:10px}.ley .nota3{margin-top:22px}
+.cta2{padding:64px 0}.cta2 h2{margin:12px 0 12px}.cta2 p{margin-bottom:24px}
+.otras{padding:60px 0}.otras .o5{gap:16px}.otras a{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}.otras .im{margin:0;border-radius:16px}
+}
+.otras a small{display:block}
