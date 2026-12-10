@@ -27,11 +27,13 @@ nav .izq a:hover{color:var(--arcilla)}
 nav .der{justify-self:end}
 nav .der .btn{padding:13px 20px}
 /* hero */
-.hero{position:relative;height:min(86vh,780px);min-height:560px;background:url(img/portada.jpg) center 60%/cover}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(46,42,37,.25),rgba(46,42,37,0) 60%)}
-.hero .card{position:absolute;z-index:2;left:max(48px,calc((100vw - 1240px)/2 + 48px));top:50%;transform:translateY(-50%);background:var(--papel);padding:56px 56px 50px;max-width:540px;box-shadow:0 30px 60px -30px rgba(46,42,37,.35)}
+.hero{position:relative;height:min(86vh,780px);min-height:560px;background:url(img/portada-escritorio.jpg) center 40%/cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,25,22,.78),rgba(28,25,22,.35) 55%,rgba(28,25,22,.1))}
+.hero .card .eyebrow{color:#E8DFD3}.hero h1{color:#fff}.hero .card p{color:rgba(255,255,255,.88)}
+.hero .btn.solid{background:#F7F4EE;color:#2E2A25;border-color:#F7F4EE}.hero .btn.solid:hover{background:var(--arcilla);color:#fff;border-color:var(--arcilla)}.hero .link{color:#fff}
+.hero .card{position:absolute;z-index:2;left:max(48px,calc((100vw - 1240px)/2 + 48px));top:50%;transform:translateY(-50%);padding:0;max-width:560px}
 .hero h1{font:400 clamp(52px,6vw,88px)/.98 'Cormorant Garamond',serif;letter-spacing:-.015em;margin:20px 0 22px}
-.hero h1 i{color:var(--arcilla)}
+.hero h1 i{color:#E2B9A0}
 .hero p{color:var(--gris);font-size:17px;margin-bottom:32px}
 .hero .ctas{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .hero .pie{position:absolute;z-index:2;right:28px;bottom:22px;color:#fff;font:italic 15px 'Cormorant Garamond'}
@@ -162,9 +164,9 @@ footer .legal{display:flex;justify-content:space-between;font-size:12px;color:#8
  .wrap{padding:0 22px}
  nav{grid-template-columns:auto 1fr;height:68px}nav .izq{display:none}
  .logo{font-size:30px}
- .hero{height:auto;min-height:0;background-position:center;padding:280px 0 0}
- .hero:after{display:none}
- .hero .card{position:relative;left:auto;top:auto;transform:none;margin:0 16px;padding:38px 28px;max-width:none}
+ .hero{height:auto;min-height:640px;padding:0;display:flex;align-items:flex-end}
+ .hero:after{background:linear-gradient(0deg,rgba(28,25,22,.85),rgba(28,25,22,.35) 70%,rgba(28,25,22,.15))}
+ .hero .card{position:relative;left:auto;top:auto;transform:none;margin:0;padding:32px 22px 40px;max-width:none}
  .hero .pie{display:none}
  .marq .t{font-size:24px}
  .manif{padding:100px 0 80px}.sello{position:relative;right:auto;top:auto;margin:0 auto 20px;width:120px;height:120px}.sello b{font-size:46px}
@@ -284,3 +286,4 @@ nav .izq a{white-space:nowrap}
 .bio .enl{margin-top:30px}
 footer a.firma{margin-top:14px}
 @media(max-width:900px){.bio-g{grid-template-columns:1fr;gap:32px}.bio-foto{width:180px;height:180px}.bio{padding:30px 0 80px}}
+@media(max-width:1180px){nav .izq{gap:20px;letter-spacing:.12em}}
