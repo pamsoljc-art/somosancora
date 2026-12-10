@@ -5,6 +5,7 @@ const API='https://ancora-licencias.pamsoljc.workers.dev';
 const K='sa_carrito',fmt=n=>'$'+Math.round(n).toLocaleString('es-CL').replace(/,/g,'.');
 const GUIAS={'freud-narcisismo':'Introducción del narcisismo','freud-pulsiones':'Pulsiones y destinos de pulsión','freud-represion':'La represión'};
 // Precios mientras responde el servicio (se reemplazan por los vigentes).
+let ABIERTO=false; // ventas cerradas hasta que el servicio diga lo contrario
 let PV={MC:{precio:39990,normal:54990,lanzamiento:true},CF:{precio:14990,normal:19990,lanzamiento:true,conMC:10000},G1:{precio:9990},G3:{precio:24990}};
 const leer=()=>{try{const c=JSON.parse(localStorage.getItem(K));return Array.isArray(c)?c.filter(x=>typeof x==='string'):[]}catch(e){return[]}};
 const guardar=c=>{localStorage.setItem(K,JSON.stringify(c));pintar()};
@@ -37,9 +38,14 @@ function pintar(){const c=normalizar(leer()),ls=lineas(c);b.querySelector('.carr
  if(c.includes('MC')&&!c.includes('CF')){s.innerHTML=`<p>¿Sumas Mi CFO? Junto con Mi consulta queda en ${fmt(PV.CF.conMC)}.</p><button type="button" class="btn">Agregar Mi CFO</button>`;s.querySelector('button').onclick=()=>agregar(['CF'])}
  else if(c.includes('CF')&&!c.includes('MC')){s.innerHTML=`<p>¿Sumas Mi consulta? Con ella, Mi CFO queda en ${fmt(PV.CF.conMC)}.</p><button type="button" class="btn">Agregar Mi consulta</button>`;s.querySelector('button').onclick=()=>agregar(['MC'])}
  else s.innerHTML='';
- document.querySelectorAll('[data-agregar]').forEach(x=>{const ids=x.dataset.agregar.split(',');const ya=ids.every(id=>c.includes(id)||(id.startsWith('G1:')&&c.includes('G3')));x.textContent=ya?'Ya está en tu carrito':(x.dataset.texto||'Agregar al carrito');x.classList.toggle('ya',ya)})}
+ if(ABIERTO)document.querySelectorAll('[data-agregar]').forEach(x=>{const ids=x.dataset.agregar.split(',');const ya=ids.every(id=>c.includes(id)||(id.startsWith('G1:')&&c.includes('G3')));x.textContent=ya?'Ya está en tu carrito':(x.dataset.texto||'Agregar al carrito');x.classList.toggle('ya',ya)})}
+function modo(){b.style.display=ABIERTO&&document.querySelector('[data-agregar]')?'':'none';if(!ABIERTO)cerrar();
+ document.querySelectorAll('[data-agregar],[data-pago]').forEach(x=>{if(!x.dataset.texto)x.dataset.texto=x.textContent.trim();if(!x.dataset.href&&x.dataset.pago!==undefined)x.dataset.href=x.getAttribute('href');
+  if(ABIERTO){x.style.display='';if(x.dataset.pago!==undefined){x.textContent=x.dataset.texto;x.setAttribute('href',x.dataset.href)}}
+  else{x.textContent='Escríbenos';x.setAttribute('href','/#contacto');x.classList.remove('ya');if(x.dataset.pago==='2')x.style.display='none'}});
+ if(ABIERTO)pintar()}
 function agregar(ids){guardar(normalizar(leer().concat(ids)));abrir()}
-document.querySelectorAll('[data-agregar]').forEach(x=>{x.dataset.texto=x.textContent.trim();x.onclick=e=>{e.preventDefault();agregar(x.dataset.agregar.split(','))}});
+document.querySelectorAll('[data-agregar]').forEach(x=>{x.dataset.texto=x.textContent.trim();x.onclick=e=>{if(!ABIERTO)return;e.preventDefault();agregar(x.dataset.agregar.split(','))}});
 p.querySelector('.carro-pagar').addEventListener('click',e=>{if(!leer().length)e.preventDefault()});
 // Vuelta desde Mercado Pago
 const est=new URLSearchParams(location.search).get('pago'),av=p.querySelector('.carro-aviso');
@@ -47,6 +53,6 @@ if(est==='listo'){localStorage.removeItem(K);av.innerHTML='<p><b>Pago recibido.<
 else if(est==='pendiente'){av.innerHTML='<p><b>Pago en revisión.</b> Cuando Mercado Pago lo apruebe, te llegan las claves al correo.</p>';abrir()}
 else if(est==='no'){av.innerHTML='<p><b>El pago no se completó.</b> Tu carrito sigue aquí para intentarlo de nuevo.</p>';abrir()}
 if(est)history.replaceState(null,'',location.pathname+location.hash);
-pintar();
-fetch(API+'/carrito/precios').then(r=>r.json()).then(j=>{if(j&&j.ok){PV=j.precios;pintar()}}).catch(()=>{});
+modo();
+fetch(API+'/carrito/precios').then(r=>r.json()).then(j=>{if(j&&j.ok){PV=j.precios;ABIERTO=!!j.precios.ventasAbiertas;modo()}}).catch(()=>{});
 })();
