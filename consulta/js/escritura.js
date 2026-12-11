@@ -1,7 +1,7 @@
 /* Mi consulta · escritura con formato y supervisiones.
    - Editor con letra grande, pantalla completa y tres botones (Título, Negrita, Lista).
-   - Al pegar desde Otter, Word o Google Docs se conservan títulos, negritas, listas y párrafos;
-     se limpia lo demás (colores, imágenes, enlaces). En transcripciones, quien habla y la hora quedan destacados.
+   - Al pegar desde Word, Google Docs u otro documento se conservan títulos, negritas, listas y párrafos;
+     se limpia lo demás (colores, imágenes, enlaces). 
    - Supervisiones: por paciente (pestaña de la ficha) y en general (página del menú). */
 
 /* ---------- Limpieza del formato ---------- */
@@ -127,10 +127,11 @@ function nombrePac(pid, iniciales) { if (!pid) return 'Tema general'; const p = 
 
 function tarjetaSuperv(s, conPaciente) {
   const pend = s.estado !== 'hecha';
+  const tx = (s.llevo?.texto || '') + '\n' + (s.indic?.texto || ''); const larga = tx.length > 450 || tx.split('\n').length > 9;
   return `<div class="note superv${pend ? ' pend' : ''}"><div class="d">${fLarga(s.fecha)} ${d(s.fecha).getFullYear()}${s.supervisor ? ' · con ' + esc(s.supervisor) : ''}${conPaciente ? ' · ' + (s.pid ? `<a href="#/paciente/${s.pid}/superv">${esc(nombrePac(s.pid))}</a>` : 'Tema general') : ''} · ${pend ? '<span class="pill warn">Por llevar</span>' : '<span class="pill ok">Supervisada</span>'}</div>
-    <div class="sv-t">Lo que llevo</div>${verTexto(s.llevo)}
-    ${s.indic?.texto ? `<div class="sv-t">Lo que me indicó</div>${verTexto(s.indic)}` : ''}
-    <div class="row" style="margin-top:6px;flex-wrap:wrap">${pend ? `<button class="btn sm" onclick="indicarSuperv(${s.id})">Registrar lo que me indicó</button>` : ''}<button class="tiny muted linklike" onclick="editarSuperv(${s.id})">Corregir</button>${s.versiones?.length ? `<button class="tiny muted linklike" onclick="versionesSuperv(${s.id})">Ver versiones anteriores</button>` : ''}</div></div>`;
+    <div class="nota-c${larga ? ' plegada' : ''}" id="sc${s.id}"><div class="sv-t">Lo que llevo</div>${verTexto(s.llevo)}
+    ${s.indic?.texto ? `<div class="sv-t">Lo que me indicó</div>${verTexto(s.indic)}` : ''}</div>
+    <div class="row" style="margin-top:6px;flex-wrap:wrap">${larga ? `<button class="tiny linklike ver-c" onclick="plegarSuperv(${s.id},this)">Ver completa</button>` : ''}${pend ? `<button class="btn sm" onclick="indicarSuperv(${s.id})">Registrar lo que me indicó</button>` : ''}<button class="tiny muted linklike" onclick="editarSuperv(${s.id})">Corregir</button>${s.versiones?.length ? `<button class="tiny muted linklike" onclick="versionesSuperv(${s.id})">Ver versiones anteriores</button>` : ''}</div></div>`;
 }
 
 function pestanaSuperv(p) {
@@ -154,19 +155,22 @@ function vSupervisiones() {
       <div style="margin-top:16px">${vis.map(s => tarjetaSuperv(s, true)).join('') || '<p class="muted">Aún no hay supervisiones registradas.</p>'}</div></div>`);
 }
 
-function formSuperv(titulo, s, pidFijo) {
+function plegarSuperv(id, b) { const c = document.getElementById('sc' + id); const ab = c.classList.toggle('plegada'); b.textContent = ab ? 'Ver completa' : 'Ver menos'; }
+function formSuperv(titulo, s, pidFijo, conIndic) {
+  const verIndic = conIndic || !!s.indic?.texto;
   const ps = S.pacientes.filter(p => p.estadoTrat !== 'Alta' || p.id === s.pid).sort((a, b) => a.nombre.localeCompare(b.nombre));
   modal(`<h2>${titulo}</h2>
     <div class="grid g2" style="gap:12px;margin:10px 0 4px"><label class="f"><span>Fecha de la supervisión</span><input type="date" id="svf" value="${s.fecha || hoy()}"></label>
     <label class="f"><span>Con quién (supervisor o supervisora)</span><input type="text" id="svs" list="svsl" value="${esc(s.supervisor || '')}" placeholder="Nombre"><datalist id="svsl">${supervisoresUsados().map(x => `<option value="${esc(x)}">`).join('')}</datalist></label></div>
     ${pidFijo ? `<input type="hidden" id="svp" value="${pidFijo}">` : `<label class="f"><span>Paciente</span><select id="svp"><option value="0">Tema general, sin paciente</option>${ps.map(p => `<option value="${p.id}" ${p.id === s.pid ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select></label>`}
-    <label class="f"><span>Lo que llevo a supervisión</span></label>${editorHTML('svl', s.llevo?.html || (s.llevo?.texto ? textoAHTML(s.llevo.texto) : ''), 'Qué quieres pensar, qué te preguntas, qué pasó en la sesión…', 200)}
-    <label class="f" style="margin-top:14px"><span>Lo que me indicó (puedes completarlo después)</span></label>${editorHTML('svi', s.indic?.html || '', 'Lo que te dijo, lo que te recomendó leer o probar…', 140)}
+    <label class="f"><span>Lo que llevo a supervisión</span></label>${editorHTML('svl', s.llevo?.html || (s.llevo?.texto ? textoAHTML(s.llevo.texto) : ''), 'Qué quieres pensar, qué te preguntas, qué pasó en la sesión…', 150)}
+    <div id="svi-box" style="${verIndic ? '' : 'display:none'}"><label class="f" style="margin-top:14px"><span>Lo que me indicó</span></label>${editorHTML('svi', s.indic?.html || '', 'Lo que te dijo, lo que te recomendó leer o probar…', 110)}</div>
+    ${verIndic ? '' : `<button type="button" class="tiny linklike ver-c" id="svi-abrir" style="margin-top:10px" onclick="this.remove();document.getElementById('svi-box').style.display='';document.getElementById('svi').focus()">+ Agregar lo que me indicó (puedes hacerlo después)</button>`}
     <div class="row" style="margin-top:14px"><button class="btn solid sm" onclick="guardarSuperv(${s.id || 0})">Guardar</button><button class="btn ghost sm" onclick="cerrar()">Cancelar</button></div>`, true);
 }
 function nuevaSuperv(pid) { formSuperv('Nueva supervisión', { pid: pid || null }, pid || 0); }
 function editarSuperv(id) { const s = S.supervisiones.find(x => x.id === id); formSuperv('Corregir supervisión', s, s.pid || 0); }
-function indicarSuperv(id) { editarSuperv(id); setTimeout(() => { const el = document.getElementById('svi'); if (el) el.focus(); }, 50); }
+function indicarSuperv(id) { const s = S.supervisiones.find(x => x.id === id); formSuperv('Registrar lo que me indicó', s, s.pid || 0, true); setTimeout(() => { const el = document.getElementById('svi'); if (el) el.focus(); }, 50); }
 function guardarSuperv(id) {
   const llevo = edValor('svl'), indic = edValor('svi');
   if (!llevo.texto && !indic.texto) { toast('Escribe lo que llevas a supervisión'); return; }

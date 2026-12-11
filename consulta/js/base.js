@@ -1,5 +1,5 @@
 /* Mi consulta · Escritorio v1 · Somos Áncora. Base: utilidades, estado, guardado, entrada. */
-const VERSION = '1.2.1';
+const VERSION = '1.2.2';
 const DN = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const DNL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const MN = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];

@@ -322,10 +322,11 @@ function vFicha(id, tab) {
       ${p.adjuntos.filter(a => a.tipoUso !== 'consent').map(a => `<div class="cp"><div><div class="cp-v">${esc(a.nombre)}</div><div class="tiny muted">Subido el ${fFull(a.fecha)} · ${Math.max(1, Math.round(a.tam / 1024))} KB</div></div><div class="row"><button class="btn sm ghost" onclick="verAdjunto(${p.id},'${a.id}')">Ver</button></div></div>`).join('')}
       <button class="btn sm" style="margin-top:10px" onclick="subirAdjunto(${p.id},'antecedente')">Subir archivo</button></div></div>`;
   if (tabFicha === 'notas') body = `<div class="card"><div class="lock">${ic('lock', 14)} Notas reservadas: solo las ves tú. Cada vez que se abren o editan queda registrado.</div>
-      <label class="f"><span>Nota de la sesión</span></label>${editorHTML('nt', '', 'Escribe con tus palabras, o pega la transcripción. Se guarda con fecha y no se borra: si corriges, queda la versión anterior.', 280)}
-      <div class="row" style="margin-top:12px"><input type="date" id="ntf" value="${hoy()}" style="width:auto"><button class="btn solid sm" onclick="guardarNota(${p.id})">Guardar nota</button></div>
-      <div style="margin-top:24px">${p.notas.map(n => `<div class="note"><div class="d">${fLarga(n.fecha)} ${d(n.fecha).getFullYear()}${n.versiones?.length ? ` · corregida ${n.versiones.length} ${n.versiones.length === 1 ? 'vez' : 'veces'}` : ''}</div>${verTexto(n)}
-        <div class="row" style="margin-top:6px"><button class="tiny muted linklike" onclick="corregirNota(${p.id},${n.id})">Corregir</button>${n.versiones?.length ? `<button class="tiny muted linklike" onclick="verVersiones(${p.id},${n.id})">Ver versiones anteriores</button>` : ''}</div></div>`).join('') || '<p class="muted">Aún no hay notas.</p>'}</div></div>`;
+      ${notaAbierta === p.id ? `<div class="nueva-nota"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span class="small" style="font-weight:500">Nota nueva</span><input type="date" id="ntf" value="${hoy()}" style="width:auto"></div>${editorHTML('nt', '', 'Escribe con tus palabras. Se guarda con fecha y no se borra: si corriges, queda la versión anterior.', 170)}
+      <div class="row" style="margin-top:12px"><button class="btn solid sm" onclick="guardarNota(${p.id})">Guardar nota</button><button class="btn ghost sm" onclick="cerrarNota()">Cancelar</button></div></div>`
+      : `<div class="row" style="flex-wrap:wrap"><button class="btn solid sm" onclick="abrirNota(${p.id})">Escribir nota nueva</button></div>`}
+      <div style="margin-top:24px">${p.notas.length ? `<div class="small muted" style="margin-bottom:10px">${p.notas.length} ${p.notas.length === 1 ? 'nota' : 'notas'}. Las largas se ven resumidas; ábrelas con «Ver completa».</div>` : ''}${p.notas.map(n => { const larga = (n.texto || '').length > 450 || (n.texto || '').split('\n').length > 8; return `<div class="note"><div class="d">${fLarga(n.fecha)} ${d(n.fecha).getFullYear()}${n.versiones?.length ? ` · corregida ${n.versiones.length} ${n.versiones.length === 1 ? 'vez' : 'veces'}` : ''}</div><div class="nota-c${larga ? ' plegada' : ''}" id="nc${n.id}">${verTexto(n)}</div>
+        <div class="row" style="margin-top:6px">${larga ? `<button class="tiny linklike ver-c" onclick="plegarNota(${n.id},this)">Ver completa</button>` : ''}<button class="tiny muted linklike" onclick="corregirNota(${p.id},${n.id})">Corregir</button>${n.versiones?.length ? `<button class="tiny muted linklike" onclick="verVersiones(${p.id},${n.id})">Ver versiones anteriores</button>` : ''}</div></div>`; }).join('') || '<p class="muted">Aún no hay notas.</p>'}</div></div>`;
   if (tabFicha === 'superv') body = pestanaSuperv(p);
   if (tabFicha === 'consent') {
     const scan = p.adjuntos.find(a => a.tipoUso === 'consent');
@@ -348,11 +349,15 @@ function vFicha(id, tab) {
     ${p.consent.estado === 'firmado' ? '<span class="pill ok">Consentimiento firmado</span>' : '<span class="pill bad">Falta consentimiento</span>'}</div>
     <div class="tabs">${Object.entries(T).map(([k, l]) => `<button class="${tabFicha === k ? 'on' : ''}" onclick="tabFicha='${k}';render()">${l}</button>`).join('')}</div>${body}`);
 }
+let notaAbierta = null;
+function abrirNota(pid) { notaAbierta = pid; render(); setTimeout(() => { const e = $('#nt'); if (e) e.focus(); }, 60); }
+function cerrarNota() { const v = edValor('nt'); if (v.texto && !confirm('¿Descartar lo que escribiste?')) return; notaAbierta = null; render(); }
+function plegarNota(id, b) { const c = document.getElementById('nc' + id); const ab = c.classList.toggle('plegada'); b.textContent = ab ? 'Ver completa' : 'Ver menos'; }
 function guardarNota(pid) {
   const v = edValor('nt'); if (!v.texto) { toast('La nota está vacía'); return; }
   pac(pid).notas.unshift({ id: nid(), fecha: $('#ntf').value || hoy(), texto: v.texto, html: v.html, t: `${hoy()} ${horaAhora()}`, versiones: [] });
   pac(pid).notas.sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
-  log('Agregó una nota de sesión', pid); fin('Nota guardada y registrada.');
+  notaAbierta = null; log('Agregó una nota de sesión', pid); fin('Nota guardada y registrada.');
 }
 function corregirNota(pid, nidx) {
   const n = pac(pid).notas.find(x => x.id === nidx);

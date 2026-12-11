@@ -353,3 +353,6 @@ body.ed-abierto{overflow:hidden}
 .legend .lf:hover{border-color:rgba(44,43,39,.45)}
 .legend .lf.on{border-color:var(--tinta);box-shadow:0 0 0 1px var(--tinta)}
 .appt.tenue{opacity:.22}
+.nueva-nota{border:1px solid var(--linea);border-radius:14px;padding:14px 16px;background:#FBFAF7}
+.nota-c.plegada{max-height:8.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.linklike.ver-c{color:var(--tinta);font-weight:500}
