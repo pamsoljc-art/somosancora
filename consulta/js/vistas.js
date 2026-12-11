@@ -102,6 +102,7 @@ function diasSemana(L) {
   const extra = S.citas.filter(c => c.estado !== 'cancelada' && c.fecha >= L && c.fecha <= sumarDias(L, 6)).map(c => c.fecha);
   return [...new Set([...base, ...extra])].sort();
 }
+let filtroAg = null, agendarTras = null;
 function vAgenda() {
   if (semAg === null) semAg = semBase();
   const H = hoy(), L = sumarDias(lunesDe(H), semAg * 7), dias = diasSemana(L);
@@ -111,9 +112,10 @@ function vAgenda() {
     const cs = deSem.filter(x => x.fecha === f && x.hora === h);
     if (!cs.length) return feriado(f) ? `<div class="cell off" title="Feriado"></div>` : `<button class="cell free" aria-label="Agendar ${fCorta(f)} ${h}" onclick="nuevaCita('${f}','${h}')"></button>`;
     return `<div class="cell">${cs.map(c => {
-      if (c.estado === 'bloqueo') return `<div class="appt off" onclick="verCita(${c.id})"><strong>${esc(c.titulo || 'Bloqueado')}</strong>Bloqueado</div>`;
+      if (c.estado === 'bloqueo') return `<div class="appt off${filtroAg && filtroAg !== 'off' ? ' tenue' : ''}" onclick="verCita(${c.id})"><strong>${esc(c.titulo || 'Bloqueado')}</strong>Bloqueado</div>`;
       const p = pac(c.pid); const cls = c.estado === 'por confirmar' ? 'pend' : ['realizada', 'no asistió'].includes(c.estado) ? 'done' : '';
-      return `<div class="appt ${cls}" onclick="verCita(${c.id})"><strong>${esc(p.nombre.split(' ').slice(0, 2).join(' '))}</strong>${c.estado === 'realizada' ? (c.pago === 'pagado' ? 'Pagada' : 'Por pagar') : c.estado === 'no asistió' ? 'No asistió' : c.estado === 'por confirmar' ? 'Por confirmar' : 'Confirmada'}</div>`;
+      const ten = filtroAg && filtroAg !== (cls || 'conf') ? ' tenue' : '';
+      return `<div class="appt ${cls}${ten}" onclick="verCita(${c.id})"><strong>${esc(p.nombre.split(' ').slice(0, 2).join(' '))}</strong>${c.estado === 'realizada' ? (c.pago === 'pagado' ? 'Pagada' : 'Por pagar') : c.estado === 'no asistió' ? 'No asistió' : c.estado === 'por confirmar' ? 'Por confirmar' : 'Confirmada'}</div>`;
     }).join('')}</div>`;
   };
   const fin = dias[dias.length - 1] || sumarDias(L, 4);
@@ -127,8 +129,8 @@ function vAgenda() {
       ${dias.map(f => `<div class="dh ${f === H ? 'today' : ''}">${DN[d(f).getDay()]}<b>${d(f).getDate()}</b>${feriado(f) ? `<span class="tiny" style="display:block;color:var(--alerta)">${feriado(f)}</span>` : ''}</div>`).join('')}
       ${horas.map(h => `<div class="hh">${h}</div>${dias.map(f => cell(f, h)).join('')}`).join('')}
     </div></div>
-    <div class="legend"><span style="--c:#EEF0EA">Confirmada</span><span style="--c:#F3E9E1">Por confirmar</span><span style="--c:#EFEEE8">Realizada</span><span style="--c:#D7DAD0">Bloqueado por ti</span></div>
-    <p class="small muted" style="margin-top:14px">Haz clic en una hora libre para agendar, o en una sesión para enviar el recordatorio, marcar asistencia y pago. Los feriados fijos aparecen marcados; los que cambian de fecha cada año, bloquéalos tú.</p>`);
+    <div class="legend filtros"><span class="lt">Ver solo:</span>${[['conf', 'Confirmadas', '#EEF0EA'], ['pend', 'Por confirmar', '#F3E9E1'], ['done', 'Realizadas', '#EFEEE8'], ['off', 'Bloqueos', '#D7DAD0']].map(([k, t, c]) => `<button type="button" class="lf${filtroAg === k ? ' on' : ''}" aria-pressed="${filtroAg === k}" style="--c:${c}" onclick="filtroAg=filtroAg==='${k}'?null:'${k}';render()">${t}</button>`).join('')}${filtroAg ? `<button type="button" class="lf todo" onclick="filtroAg=null;render()">Ver todas</button>` : ''}</div>
+    <p class="small muted" style="margin-top:14px">Toca un color para ver solo esas sesiones; otro toque vuelve a mostrar todo. Haz clic en una hora libre para agendar, o en una sesión para enviar el recordatorio, marcar asistencia y pago. Los feriados fijos aparecen marcados; los que cambian de fecha cada año, bloquéalos tú.</p>`);
 }
 function msgRecordatorio(c) {
   const p = pac(c.pid);
@@ -201,14 +203,15 @@ function moverOk(id) {
   const c = S.citas.find(x => x.id === id), f = $('#mf').value, h = $('#mh').value; if (!f || !h) { toast('Elige fecha y hora'); return; }
   c.fecha = f; c.hora = h; c.rec = 'no'; c.estado = 'por confirmar'; fin('Hora cambiada. Recuerda avisarle al paciente.');
 }
-function nuevaCita(f, h) {
+function nuevaCita(f, h, pre) {
   const act = S.pacientes.filter(p => p.estadoTrat !== 'Alta').sort((a, b) => a.nombre.localeCompare(b.nombre));
   modal(`<div class="eyebrow">${f ? fLarga(f) : ''}${h ? ' · ' + h : ''}</div><h2 style="margin-top:6px">Agendar</h2>
-    ${act.length ? `<label class="f"><span>Paciente</span><select id="np">${act.map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}</select></label>` : `<div class="aviso-f">Aún no tienes pacientes. <button class="btn sm" onclick="nuevoPaciente()">Agregar paciente</button></div>`}
+    ${act.length ? `<label class="f"><span>Paciente</span><select id="np">${act.map(p => `<option value="${p.id}"${p.id === pre ? ' selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select></label>
+    <p class="small muted" style="margin:-6px 0 14px">¿Es alguien nuevo? <a href="#" style="color:inherit;text-decoration:underline" onclick="event.preventDefault();agendarTras={f:$('#nf').value,h:$('#nh').value};nuevoPaciente()">Agrega su ficha</a> y vuelves aquí con esta hora lista.</p>` : `<div class="aviso-f"><b>Primero agrega a tu paciente.</b> Para agendar una sesión, la persona necesita su ficha. Al guardarla vuelves aquí con esta hora lista.<div style="margin-top:10px"><button class="btn solid sm" onclick="agendarTras={f:'${f}',h:'${h}'};nuevoPaciente()">Agregar paciente</button></div></div>`}
     <div class="grid g2b"><label class="f"><span>Fecha</span><input type="date" id="nf" value="${f}"></label><label class="f"><span>Hora</span><input type="time" id="nh" value="${h || S.pro.desde}" step="300"></label></div>
     <label class="f"><span>Valor de la sesión</span><input type="number" id="nm" value="${S.pro.precio}" step="1000"></label>
     <label class="check"><input type="checkbox" id="nrep"> Repetir cada semana a la misma hora, por <input type="number" id="nsem" value="8" min="2" max="52" style="width:64px;display:inline-block;padding:4px 8px"> semanas</label>
-    <div class="row" style="flex-wrap:wrap">${act.length ? `<button class="btn solid" onclick="crearCita()">Agendar</button>` : ''}<button class="btn ghost" onclick="bloquearHora()">Bloquear esta hora</button><button class="btn ghost" onclick="cerrar()" style="margin-left:auto">Cancelar</button></div>`);
+    <div class="row" style="flex-wrap:wrap">${act.length ? `<button class="btn solid" onclick="crearCita()">Agendar</button>` : ''}<button class="btn ghost" onclick="bloquearHora()" title="Para apartar tiempo tuyo, sin paciente">Bloquear esta hora (sin paciente)</button><button class="btn ghost" onclick="cerrar()" style="margin-left:auto">Cancelar</button></div>`);
 }
 function crearCita() {
   const pid = +$('#np').value, f = $('#nf').value, h = $('#nh').value, m = +$('#nm').value || S.pro.precio;
@@ -267,14 +270,16 @@ function leerFormPaciente() {
 }
 function nuevoPaciente() {
   modal(`<h2>Nuevo paciente</h2><p class="small muted" style="margin-bottom:14px">Solo el nombre es obligatorio. El RUT y el domicilio se necesitan para la boleta.</p>${formPaciente({ prevision: 'particular' })}
-    <div class="row"><button class="btn solid" onclick="crearPaciente()">Guardar</button><button class="btn ghost" onclick="cerrar()">Cancelar</button></div>`, true);
+    <div class="row"><button class="btn solid" onclick="crearPaciente()">Guardar</button><button class="btn ghost" onclick="agendarTras=null;cerrar()">Cancelar</button></div>`, true);
 }
 function crearPaciente() {
   const x = leerFormPaciente(); if (!x.nombre) { toast('Escribe el nombre'); return; }
   if (x.rut && !rutValido(x.rut)) { if (!confirm('El RUT no parece válido (el dígito verificador no calza). ¿Guardar igual?')) return; }
   const id = nid();
   S.pacientes.push({ id, ...x, inicio: hoy(), consent: { estado: 'pendiente' }, notas: [], adjuntos: [], estadoTrat: 'Primera sesión', motivo: '' });
-  S.guia.pacientes = true; log('Creó la ficha', id); guardar(); cerrar(); location.hash = '#/paciente/' + id; toast('Ficha creada. Descarga el consentimiento desde la pestaña Consentimiento.');
+  S.guia.pacientes = true; log('Creó la ficha', id); guardar(); cerrar();
+  if (agendarTras) { const a = agendarTras; agendarTras = null; location.hash = '#/agenda'; setTimeout(() => nuevaCita(a.f, a.h, id), 120); toast('Ficha creada. Ahora agenda su sesión.'); return; }
+  location.hash = '#/paciente/' + id; toast('Ficha creada. Descarga el consentimiento desde la pestaña Consentimiento.');
 }
 function editarPaciente(id) {
   const p = pac(id);
