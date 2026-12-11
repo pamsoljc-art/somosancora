@@ -318,3 +318,30 @@ ol.mini{padding-left:20px}ol.mini li{margin-bottom:4px}
 .aviso-f.prueba{background:#E6E9E1;color:var(--hondo);border-radius:0;margin:0;justify-content:center;text-align:center}
 main .aviso-f.prueba{border-radius:10px;margin-bottom:12px}
 .side .logo b{color:#C6A287}
+
+/* Escritura con formato y supervisiones (v1.2) */
+.ed-wrap{border:1px solid var(--linea);border-radius:10px;background:var(--blanco);overflow:hidden}
+.ed-barra{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--linea);background:var(--rosa)}
+.ed-b b{font-weight:500}.ed-b{border:0;background:transparent;border-radius:6px;padding:6px 10px;font-size:13px;color:var(--tinta);cursor:pointer}
+.ed-b:hover{background:var(--piedra)}.ed-sep{flex:1}
+.ed-full .ed-full-off{display:none}.ed-wrap.full .ed-full .ed-full-on{display:none}.ed-wrap.full .ed-full .ed-full-off{display:inline}
+.ed{min-height:220px;max-height:70vh;overflow:auto;padding:18px 20px;font-family:var(--serif);font-size:19px;line-height:1.6;outline:none}
+.ed:empty:before{content:attr(data-ph);color:var(--gris);opacity:.75}
+.ed-wrap.full{position:fixed;inset:0;z-index:300;border-radius:0;border:0;display:flex;flex-direction:column;background:var(--papel)}
+.ed-wrap.full .ed-barra{justify-content:center}
+.ed-wrap.full .ed{flex:1;max-height:none;width:100%;max-width:780px;margin:0 auto;padding:40px 28px;font-size:21px;background:var(--papel)}
+body.ed-abierto{overflow:hidden}
+.ed h3,.rico h3{font:400 24px/1.3 var(--serif);margin:16px 0 6px}
+.ed h4,.rico h4{font:500 16px/1.4 var(--sans);margin:14px 0 4px;color:var(--hondo)}
+.ed p,.rico p{margin:0 0 10px}
+.ed ul,.ed ol,.rico ul,.rico ol{margin:0 0 10px 1.3em}
+.ed blockquote,.rico blockquote{border-left:2px solid var(--salvia);padding-left:12px;color:var(--gris)}
+.ed .hab,.rico .hab{margin:14px 0 2px;font-family:var(--sans);font-size:14px}
+.ed .hab strong,.rico .hab strong{color:var(--hondo);font-weight:600}
+.ed .hora,.rico .hora{color:var(--arcilla);font-size:12px;margin-left:6px}
+.rico{margin-top:4px;font-family:var(--serif);font-size:18px;line-height:1.5}
+.note.superv.pend{border-left-color:var(--arcilla)}
+.sv-t{font-size:12px;letter-spacing:.02em;color:var(--hondo);margin-top:10px;font-weight:500}
+.rico li,.rico p{font-size:inherit}
+.note .rico{font-size:17px}
+.note .rico h3{font-size:22px}

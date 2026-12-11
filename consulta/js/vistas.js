@@ -1,5 +1,5 @@
 /* Mi consulta · vistas diarias: Hoy, Agenda, Pacientes, Ficha, Cobros. */
-const NAV = [['hoy', 'Hoy'], ['agenda', 'Agenda'], ['pacientes', 'Pacientes'], ['cobros', 'Cobros y boletas'], ['ayuda', 'Ayuda'], ['ajustes', 'Ajustes'], ['como', 'Cómo funciona']];
+const NAV = [['hoy', 'Hoy'], ['agenda', 'Agenda'], ['pacientes', 'Pacientes'], ['supervisiones', 'Supervisiones'], ['cobros', 'Cobros y boletas'], ['ayuda', 'Ayuda'], ['ajustes', 'Ajustes'], ['como', 'Cómo funciona']];
 function shell(ruta, body) {
   return `<div class="shell"><aside class="side">
     <div class="logo">Mi consulta<b>.</b></div><div class="sub">de Somos Áncora</div>
@@ -303,7 +303,7 @@ function vFicha(id, tab) {
   if (tab) tabFicha = tab;
   if (fichaAbierta !== p.id) { log('Abrió la ficha', p.id); guardar(); fichaAbierta = p.id; if (!tab) tabFicha = 'resumen'; }
   const cs = S.citas.filter(c => c.pid === p.id && c.estado !== 'bloqueo').sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
-  const T = { resumen: 'Resumen', notas: 'Notas de sesión', consent: 'Consentimiento', sesiones: 'Sesiones y pagos', accesos: 'Registro de accesos' };
+  const T = { resumen: 'Resumen', notas: 'Notas de sesión', superv: 'Supervisiones', consent: 'Consentimiento', sesiones: 'Sesiones y pagos', accesos: 'Registro de accesos' };
   let body = '';
   if (tabFicha === 'resumen') body = `<div class="grid g2"><div class="card"><div class="row between"><h2>Datos</h2><button class="btn sm ghost" onclick="editarPaciente(${p.id})">Editar</button></div><dl class="kv">
       <dt>RUT</dt><dd>${p.rut ? esc(p.rut) + (rutValido(p.rut) ? '' : ' <span class="pill warn">Revisar</span>') : 'Falta'}</dd><dt>Domicilio</dt><dd>${p.dom ? esc(p.dom + (p.comuna ? ', ' + p.comuna : '')) : 'Falta (se necesita para la boleta)'}</dd><dt>Correo</dt><dd>${esc(p.correo || '—')}</dd><dt>Teléfono</dt><dd>${esc(p.tel || '—')}</dd><dt>Inicio</dt><dd>${fFull(p.inicio)}</dd>
@@ -317,10 +317,11 @@ function vFicha(id, tab) {
       ${p.adjuntos.filter(a => a.tipoUso !== 'consent').map(a => `<div class="cp"><div><div class="cp-v">${esc(a.nombre)}</div><div class="tiny muted">Subido el ${fFull(a.fecha)} · ${Math.max(1, Math.round(a.tam / 1024))} KB</div></div><div class="row"><button class="btn sm ghost" onclick="verAdjunto(${p.id},'${a.id}')">Ver</button></div></div>`).join('')}
       <button class="btn sm" style="margin-top:10px" onclick="subirAdjunto(${p.id},'antecedente')">Subir archivo</button></div></div>`;
   if (tabFicha === 'notas') body = `<div class="card"><div class="lock">${ic('lock', 14)} Notas reservadas: solo las ves tú. Cada vez que se abren o editan queda registrado.</div>
-      <label class="f"><span>Nota de la sesión</span><textarea id="nt" placeholder="Escribe con tus palabras. Se guarda con fecha y no se borra: si corriges, queda la versión anterior."></textarea></label>
-      <div class="row"><input type="date" id="ntf" value="${hoy()}" style="width:auto"><button class="btn solid sm" onclick="guardarNota(${p.id})">Guardar nota</button></div>
-      <div style="margin-top:24px">${p.notas.map(n => `<div class="note"><div class="d">${fLarga(n.fecha)} ${d(n.fecha).getFullYear()}${n.versiones?.length ? ` · corregida ${n.versiones.length} ${n.versiones.length === 1 ? 'vez' : 'veces'}` : ''}</div><p style="white-space:pre-wrap">${esc(n.texto)}</p>
+      <label class="f"><span>Nota de la sesión</span></label>${editorHTML('nt', '', 'Escribe con tus palabras, o pega la transcripción. Se guarda con fecha y no se borra: si corriges, queda la versión anterior.', 280)}
+      <div class="row" style="margin-top:12px"><input type="date" id="ntf" value="${hoy()}" style="width:auto"><button class="btn solid sm" onclick="guardarNota(${p.id})">Guardar nota</button></div>
+      <div style="margin-top:24px">${p.notas.map(n => `<div class="note"><div class="d">${fLarga(n.fecha)} ${d(n.fecha).getFullYear()}${n.versiones?.length ? ` · corregida ${n.versiones.length} ${n.versiones.length === 1 ? 'vez' : 'veces'}` : ''}</div>${verTexto(n)}
         <div class="row" style="margin-top:6px"><button class="tiny muted linklike" onclick="corregirNota(${p.id},${n.id})">Corregir</button>${n.versiones?.length ? `<button class="tiny muted linklike" onclick="verVersiones(${p.id},${n.id})">Ver versiones anteriores</button>` : ''}</div></div>`).join('') || '<p class="muted">Aún no hay notas.</p>'}</div></div>`;
+  if (tabFicha === 'superv') body = pestanaSuperv(p);
   if (tabFicha === 'consent') {
     const scan = p.adjuntos.find(a => a.tipoUso === 'consent');
     body = `<div class="grid g2"><div class="card"><h2>Consentimiento informado</h2>
@@ -343,24 +344,24 @@ function vFicha(id, tab) {
     <div class="tabs">${Object.entries(T).map(([k, l]) => `<button class="${tabFicha === k ? 'on' : ''}" onclick="tabFicha='${k}';render()">${l}</button>`).join('')}</div>${body}`);
 }
 function guardarNota(pid) {
-  const t = $('#nt').value.trim(); if (!t) { toast('La nota está vacía'); return; }
-  pac(pid).notas.unshift({ id: nid(), fecha: $('#ntf').value || hoy(), texto: t, t: `${hoy()} ${horaAhora()}`, versiones: [] });
+  const v = edValor('nt'); if (!v.texto) { toast('La nota está vacía'); return; }
+  pac(pid).notas.unshift({ id: nid(), fecha: $('#ntf').value || hoy(), texto: v.texto, html: v.html, t: `${hoy()} ${horaAhora()}`, versiones: [] });
   pac(pid).notas.sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
   log('Agregó una nota de sesión', pid); fin('Nota guardada y registrada.');
 }
 function corregirNota(pid, nidx) {
   const n = pac(pid).notas.find(x => x.id === nidx);
-  modal(`<h2>Corregir nota del ${fLarga(n.fecha)}</h2><p class="small muted" style="margin-bottom:10px">La versión anterior queda guardada.</p><textarea id="cn" style="min-height:200px">${esc(n.texto)}</textarea>
+  modal(`<h2>Corregir nota del ${fLarga(n.fecha)}</h2><p class="small muted" style="margin-bottom:10px">La versión anterior queda guardada.</p>${editorHTML('cn', n.html || textoAHTML(n.texto), '', 260)}
     <div class="row" style="margin-top:12px"><button class="btn solid sm" onclick="corregirOk(${pid},${nidx})">Guardar corrección</button><button class="btn ghost sm" onclick="cerrar()">Cancelar</button></div>`, true);
 }
 function corregirOk(pid, nidx) {
-  const n = pac(pid).notas.find(x => x.id === nidx), t = $('#cn').value.trim(); if (!t || t === n.texto) { cerrar(); return; }
-  n.versiones = n.versiones || []; n.versiones.unshift({ t: n.t || n.fecha, texto: n.texto }); n.texto = t; n.t = `${hoy()} ${horaAhora()}`;
+  const n = pac(pid).notas.find(x => x.id === nidx), v = edValor('cn'); if (!v.texto || (v.html === (n.html || '') && v.texto === n.texto)) { cerrar(); return; }
+  n.versiones = n.versiones || []; n.versiones.unshift({ t: n.t || n.fecha, texto: n.texto, html: n.html }); n.texto = v.texto; n.html = v.html; n.t = `${hoy()} ${horaAhora()}`;
   log('Corrigió una nota de sesión', pid); fin('Nota corregida. La versión anterior quedó guardada.');
 }
 function verVersiones(pid, nidx) {
   const n = pac(pid).notas.find(x => x.id === nidx);
-  modal(`<h2>Versiones anteriores</h2>${n.versiones.map(v => `<div class="note"><div class="d">Guardada ${esc(v.t)}</div><p style="white-space:pre-wrap">${esc(v.texto)}</p></div>`).join('')}<button class="btn ghost sm" onclick="cerrar()">Cerrar</button>`, true);
+  modal(`<h2>Versiones anteriores</h2>${n.versiones.map(v => `<div class="note"><div class="d">Guardada ${esc(v.t)}</div>${verTexto(v)}</div>`).join('')}<button class="btn ghost sm" onclick="cerrar()">Cerrar</button>`, true);
   log('Vio versiones anteriores de una nota', pid); guardar();
 }
 function registrarFirma(pid) {

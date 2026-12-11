@@ -374,7 +374,7 @@ function render() {
   if (LIC.inactiva) { app.innerHTML = AVISO_PRUEBA() + vLicInactiva(); return; }
   if (!S.wizard.listo) { app.innerHTML = AVISO_PRUEBA() + vBienvenida(); return; }
   const h = (location.hash || '#/hoy').slice(2).split('/');
-  const v = { hoy: vHoy, agenda: vAgenda, pacientes: vPacientes, paciente: () => vFicha(h[1], h[2]), cobros: () => vCobros(h[1]), ajustes: vAjustes, como: vComo, ayuda: () => vAyuda(h[1]) }[h[0]] || vHoy;
+  const v = { hoy: vHoy, agenda: vAgenda, pacientes: vPacientes, supervisiones: vSupervisiones, paciente: () => vFicha(h[1], h[2]), cobros: () => vCobros(h[1]), ajustes: vAjustes, como: vComo, ayuda: () => vAyuda(h[1]) }[h[0]] || vHoy;
   app.innerHTML = v();
   if (h[0] === 'ajustes' && h[1]) { const el = document.getElementById(h[1]); if (el) el.scrollIntoView({ block: 'start' }); }
   if (h[0] === 'paciente' && h[2]) try { history.replaceState(null, '', '#/paciente/' + h[1]); } catch (e) { /* visor sin historial */ }

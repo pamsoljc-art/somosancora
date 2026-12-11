@@ -1,7 +1,7 @@
 /* Mi consulta · funciona sin internet. Cambia VERSION en cada actualización. */
-const VERSION = 'mi-consulta-v1.1.0';
+const VERSION = 'mi-consulta-v1.2.0';
 const ARCHIVOS = ['./', 'index.html', 'app.css', 'manifest.webmanifest',
-  'js/boveda.js', 'js/licencia.js', 'js/base.js', 'js/vistas.js', 'js/herramientas.js',
+  'js/boveda.js', 'js/licencia.js', 'js/base.js', 'js/escritura.js', 'js/vistas.js', 'js/herramientas.js',
   'vendor/jspdf.umd.min.js', 'vendor/xlsx.mini.min.js',
   'fonts/forum-latin-400-normal.woff2', 'fonts/questrial-latin-400-normal.woff2',
   'icons/icono-192.png', 'icons/icono-512.png', 'icons/icono-maskable-512.png', 'icons/apple-touch-icon.png'];

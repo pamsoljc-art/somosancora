@@ -1,5 +1,5 @@
 /* Mi consulta · Escritorio v1 · Somos Áncora. Base: utilidades, estado, guardado, entrada. */
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const DN = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const DNL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const MN = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -59,6 +59,7 @@ const ICON = {
   cobros: '<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6.5 15h4"/>',
   ajustes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/>',
   como: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/>',
+  supervisiones: '<path d="M4 5.5h7a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H4z"/><path d="M20 5.5h-5a2 2 0 0 0-2 2V19a2 2 0 0 1 2-2h5z"/><path d="M7 9h3M7 12h3M16 9h1.5"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.2 4.1 4.5 4.6l1.1-1.1 1.6.8c-.3 1-1.1 1.6-2.1 1.5-3-.4-5.6-3-6-6-.1-1 .5-1.8 1.5-2.1l.8 1.6z"/>'
 };
@@ -89,7 +90,7 @@ function estadoNuevo() {
     v: 1, uid: 1000, creado: hoy(),
     pro: { nombre: '', titulo: 'Psicóloga clínica', precio: 40000, duracion: 50, cancel: 24, rec: '24', modalidad: 'Presencial y en línea', dias: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'], desde: '09:00', hasta: '19:00', almuerzo: true, transfer: '', bloqueo: 15 },
     consent: { version: 1, fecha: hoy(), texto: CONSENT_BASE },
-    pacientes: [], citas: [], accesos: [],
+    pacientes: [], citas: [], accesos: [], supervisiones: [],
     guia: { horario: false, consent: false, pacientes: false, recordatorio: false, boleta: false, respaldo: false },
     respaldo: { ultimo: null, donde: 'pendrive' },
     wizard: { paso: 2, listo: false, plan: 'xlsx' },
@@ -254,7 +255,7 @@ async function pedirPersistencia() { try { if (navigator.storage && navigator.st
 function migrar() {
   const base = estadoNuevo();
   S.pro = { ...base.pro, ...S.pro }; S.guia = { ...base.guia, ...S.guia }; S.respaldo = { ...base.respaldo, ...S.respaldo };
-  S.wizard = { ...base.wizard, ...S.wizard }; S.consent = S.consent || base.consent;
+  S.wizard = { ...base.wizard, ...S.wizard }; S.consent = S.consent || base.consent; S.supervisiones = S.supervisiones || [];
   S.pacientes.forEach(p => { p.notas = p.notas || []; p.adjuntos = p.adjuntos || []; p.consent = p.consent || { estado: 'pendiente' }; });
 }
 
